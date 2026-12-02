@@ -1,0 +1,32 @@
+# Board: Generic ESP32 Board (Generic)
+# Definition: definitions/boards/generic-esp32/manifest.yaml
+
+esphome:
+  name: lift
+  friendly_name: lift
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: "/5bFz+GKoTrRX8EScJXU5lScrk//t+zqhNR4YZWF91g="
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: lift Fallback Hotspot
+    password: "FxN77SkpOTbb"
+  manual_ip:
+    static_ip: 192.168.0.100
+    gateway: 192.168.0.1
+    subnet: 255.255.255.0
+captive_portal:

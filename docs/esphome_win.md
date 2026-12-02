@@ -1,9 +1,8 @@
 # ESP Home windows
 
-Start: 
-- https://esphome.io/guides/installing_esphome.html
+Start:
 
-
+- <https://esphome.io/guides/installing_esphome.html>
 
 ```shell
 python -m venv venv
@@ -16,9 +15,9 @@ pip3 install esphome
 pip install --upgrade esphome
 ```
 
-# Working
+## Working
 
-## Test
+### Test
 
 ```shell
 esphome config my_proj/esp32-c6-1.yaml
@@ -28,14 +27,17 @@ esphome compile my_proj/esp32-c6-1.yaml
 esphome upload my_proj/esp32-c6-1.yaml
 ```
 
-## Start dashboard:
+### Start dashboard
 
 read:
-- https://esphome.io/guides/getting_started_command_line#bonus-esphome-device-builder
+
+- <https://esphome.io/guides/getting_started_command_line#bonus-esphome-device-builder>
 
 Run WEB dashboard only for this project:
 
-`esphome dashboard [-h] [--port PORT] [--address ADDRESS] [--username USERNAME] [--password PASSWORD] [--open-ui] [--socket SOCKET] configuration`
+```shell
+esphome dashboard [-h] [--port PORT] [--address ADDRESS] [--username USERNAME] [--password PASSWORD] [--open-ui] [--socket SOCKET] configuration
+```
 
 ```shell
 esphome dashboard my_proj/
