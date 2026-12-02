@@ -5,12 +5,12 @@ substitutions:
 esphome:
   name: tuya-esp32-c6
   friendly_name: Tuya LED 1
-  on_boot:
-    priority: 700
-    then:
-      - delay: 800ms
-      - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
-      - script.execute: tuya_super_short_init
+  # on_boot:
+  #   priority: 700
+  #   then:
+  #     - delay: 800ms
+  #     - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
+  #     - script.execute: tuya_super_short_init
 
 esp32:
   board: esp32-c6-devkitc-1
@@ -25,13 +25,14 @@ time:
 uart:
   id: uart_bus
   tx_pin: GPIO1
-  rx_pin:
-    number: GPIO0
-    mode:
-      input: true
-      pullup: true
+  rx_pin: GPIO0
+  # rx_pin:
+  #   number: GPIO0
+  #   mode:
+  #     input: true
+  #     pullup: true
   baud_rate: 9600
-  rx_buffer_size: 5kB
+  rx_buffer_size: 1024
   debug:
     direction: BOTH
     sequence:
@@ -48,7 +49,7 @@ logger:
   # level: VERY_VERBOSE
   # baud_rate: 115200
   baud_rate: 0
-  hardware_uart: USB_SERIAL_JTAG
+  # hardware_uart: USB_SERIAL_JTAG
 api:
   encryption:
     key: !secret api_key
@@ -113,17 +114,17 @@ script:
           id: uart_bus
           data: [0x55,0xAA,0x00,0x08,0x00,0x00,0x07]
 
-interval:
-  - interval: 30s
-    then:
-      - if:
-          condition:
-            not:
-              script.is_running: tuya_super_short_init
-          then:
-            - script.execute: tuya_super_short_init
-          else:
-            - logger.log: "Init skipped: Script still running."
+# interval:
+#   - interval: 30s
+#     then:
+#       - if:
+#           condition:
+#             not:
+#               script.is_running: tuya_super_short_init
+#           then:
+#             - script.execute: tuya_super_short_init
+#           else:
+#             - logger.log: "Init skipped: Script still running."
 
 captive_portal:
 
@@ -165,7 +166,7 @@ light:
     color_type: hsv
     
     # Ensure the light turns on by default if the physical switch is actuated.
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
 
 text_sensor:
   - platform: wifi_info
