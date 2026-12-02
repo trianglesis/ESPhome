@@ -5,12 +5,12 @@ substitutions:
 esphome:
   name: tuya-esp32-c6
   friendly_name: Tuya LED 1
-  # on_boot:
-  #   priority: 700
-  #   then:
-  #     - delay: 800ms
-  #     - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
-  #     - script.execute: tuya_super_short_init
+  on_boot:
+    priority: 700
+    then:
+      - delay: 800ms
+      - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
+      - script.execute: tuya_super_short_init
 
 esp32:
   board: esp32-c6-devkitc-1
@@ -27,6 +27,7 @@ uart:
   rx_pin: GPIO0
   tx_pin: GPIO1
   baud_rate: 9600
+  rx_buffer_size: 1024
   debug:
     direction: BOTH
     sequence:
@@ -36,10 +37,12 @@ uart:
 tuya:
   uart_id: uart_bus
   time_id: time_sntp
+  id: tuya_mcu
   # status_pin: GPIO0
 
 logger:
-  level: VERY_VERBOSE
+  level: DEBUG
+  # level: VERY_VERBOSE
   # baud_rate: 115200
   baud_rate: 0
   hardware_uart: USB_SERIAL_JTAG
@@ -60,10 +63,8 @@ wifi:
   reboot_timeout: 300s
   fast_connect: true
 
-
 debug:
   update_interval: 60s
-
 
 script:
   - id: tuya_super_short_init
@@ -109,18 +110,17 @@ script:
           id: uart_bus
           data: [0x55,0xAA,0x00,0x08,0x00,0x00,0x07]
 
-
-# interval:
-#   - interval: 30s
-#     then:
-#       - if:
-#           condition:
-#             not:
-#               script.is_running: tuya_super_short_init
-#           then:
-#             - script.execute: tuya_super_short_init
-#           else:
-#             - logger.log: "Init skipped: Script still running."
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            not:
+              script.is_running: tuya_super_short_init
+          then:
+            - script.execute: tuya_super_short_init
+          else:
+            - logger.log: "Init skipped: Script still running."
 
 captive_portal:
 
@@ -135,8 +135,6 @@ web_server:
     name: "Service"
     sorting_weight: 90
 
-
-
 # https://devices.esphome.io/devices/Tuya-WB5-WiFi-5in1-LED-Controller#rgbww
 light:
   - platform: "tuya" # dont forget to set the correct mode whit the button on the controller
@@ -149,22 +147,23 @@ light:
 
     # for brightness
     dimmer_datapoint: 22
-    min_value: 0
+    min_value: 0  # Tuya min 10
     max_value: 1000 # Max value is 1000 (default is 255)
 
     # for Correlated Color Temperature(CCT) or white channels
     color_temperature_datapoint: 23
     color_temperature_invert: true #set to true if connected as stated on the controller
     color_temperature_max_value: 1000 # Max value is 1000 (default is 255)
-    cold_white_color_temperature: 6000 K # Change depending on LED strip
-    warm_white_color_temperature: 3000 K # Change depending on LED strip
+    cold_white_color_temperature: 6000K # Change depending on LED strip
+    warm_white_color_temperature: 2700K # Change depending on LED strip
 
     # for RGB channels
     color_datapoint: 24
-    color_type: hsv
+    color_type: HSV
     
     # Ensure the light turns on by default if the physical switch is actuated.
     restore_mode: ALWAYS_OFF
+    tuya_id: tuya_mcu
 
 text_sensor:
   - platform: wifi_info
