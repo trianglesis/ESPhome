@@ -15,7 +15,20 @@
 
 ### Initialization failed at init_state 4
 
+And flood at UART!
+
 - <https://github.com/esphome/issues/issues/6503#issuecomment-7335565101>
+
+### Initialization failed at init_state 1
+
+WHAT?
+
+And flood at UART!
+
+### IMPORTANT
+
+When using ESP32 with USB debug - UART may be flooded!
+Isolate USB UART OR power ESP32 from external source AND montor if via WEB!
 
 ## Beken - ESP32
 

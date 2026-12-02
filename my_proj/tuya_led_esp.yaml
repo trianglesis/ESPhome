@@ -24,10 +24,14 @@ time:
 # serial connection to Tuya MCU
 uart:
   id: uart_bus
-  rx_pin: GPIO0
   tx_pin: GPIO1
+  rx_pin:
+    number: GPIO0
+    mode:
+      input: true
+      pullup: true
   baud_rate: 9600
-  rx_buffer_size: 1024
+  rx_buffer_size: 5kB
   debug:
     direction: BOTH
     sequence:
@@ -37,7 +41,6 @@ uart:
 tuya:
   uart_id: uart_bus
   time_id: time_sntp
-  id: tuya_mcu
   # status_pin: GPIO0
 
 logger:
@@ -147,7 +150,7 @@ light:
 
     # for brightness
     dimmer_datapoint: 22
-    min_value: 0  # Tuya min 10
+    min_value: 10  # Tuya min 10
     max_value: 1000 # Max value is 1000 (default is 255)
 
     # for Correlated Color Temperature(CCT) or white channels
@@ -159,11 +162,10 @@ light:
 
     # for RGB channels
     color_datapoint: 24
-    color_type: HSV
+    color_type: hsv
     
     # Ensure the light turns on by default if the physical switch is actuated.
     restore_mode: ALWAYS_OFF
-    tuya_id: tuya_mcu
 
 text_sensor:
   - platform: wifi_info
