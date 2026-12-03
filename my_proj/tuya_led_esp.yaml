@@ -5,12 +5,12 @@ substitutions:
 esphome:
   name: tuya-esp32-c6
   friendly_name: Tuya LED 1
-  # on_boot:
-  #   priority: 700
-  #   then:
-  #     - delay: 800ms
-  #     - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
-  #     - script.execute: tuya_super_short_init
+  on_boot:
+    priority: 700
+    then:
+      - delay: 800ms
+      - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
+      - script.execute: tuya_super_short_init
 
 esp32:
   board: esp32-c6-devkitc-1
@@ -32,7 +32,7 @@ uart:
   #     input: true
   #     pullup: true
   baud_rate: 9600
-  rx_buffer_size: 1024
+  # rx_buffer_size: 1024
   debug:
     direction: BOTH
     sequence:
@@ -45,7 +45,8 @@ tuya:
   # status_pin: GPIO0
 
 logger:
-  level: DEBUG
+  level: INFO
+  # level: DEBUG
   # level: VERY_VERBOSE
   # baud_rate: 115200
   baud_rate: 0
@@ -114,17 +115,18 @@ script:
           id: uart_bus
           data: [0x55,0xAA,0x00,0x08,0x00,0x00,0x07]
 
-# interval:
-#   - interval: 30s
-#     then:
-#       - if:
-#           condition:
-#             not:
-#               script.is_running: tuya_super_short_init
-#           then:
-#             - script.execute: tuya_super_short_init
-#           else:
-#             - logger.log: "Init skipped: Script still running."
+# Force tuya
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            not:
+              script.is_running: tuya_super_short_init
+          then:
+            - script.execute: tuya_super_short_init
+          else:
+            - logger.log: "Init skipped: Script still running."
 
 captive_portal:
 

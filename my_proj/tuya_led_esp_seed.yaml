@@ -1,0 +1,230 @@
+substitutions:
+  name: tuya-esp32-c6
+  friendly_name: Tuya ESP Xiao LED 1
+
+esphome:
+  name: tuya-esp32-c6
+  friendly_name: Tuya ESP Xiao LED 1
+  # on_boot:
+  #   priority: 700
+  #   then:
+  #     - delay: 800ms
+  #     - logger.log: "Boot: Sending 'Super Short Init' Tuya sequence"
+  #     - script.execute: tuya_super_short_init
+
+esp32:
+  variant: esp32c6
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+time:
+  - platform: sntp
+    id: time_sntp
+
+# serial connection to Tuya MCU
+uart:
+  id: uart_bus
+  tx_pin: GPIO1
+  rx_pin: GPIO2
+  # rx_pin:
+  #   number: GPIO0
+  #   mode:
+  #     input: true
+  #     pullup: true
+  baud_rate: 9600
+  # rx_buffer_size: 1024
+  # debug:
+  #   direction: BOTH
+  #   sequence:
+  #     - lambda: UARTDebug::log_hex(direction, bytes, ':');
+
+# Register the Tuya MCU connection
+tuya:
+  uart_id: uart_bus
+  time_id: time_sntp
+  # status_pin: GPIO0
+
+logger:
+  level: INFO
+  # level: DEBUG
+  # level: VERY_VERBOSE
+  # baud_rate: 115200
+  # baud_rate: 0
+  # hardware_uart: USB_SERIAL_JTAG
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+wifi:
+  networks:
+  - ssid: !secret wifi_ssid
+    password: !secret wifi_password
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "${friendly_name}"
+    password: !secret fall_back_wifi_password
+  reboot_timeout: 300s
+  fast_connect: true
+
+# debug:
+#   update_interval: 60s
+
+# script:
+#   - id: tuya_super_short_init
+#     then:
+#       # 1) Heartbeat
+#       - uart.write: { id: uart_bus, data: [0x55,0xAA,0x00,0x00,0x00,0x00,0xFF] }
+#       - delay: 150ms
+#       # 2) Heartbeat
+#       - uart.write: { id: uart_bus, data: [0x55,0xAA,0x00,0x00,0x00,0x00,0xFF] }
+#       - delay: 150ms
+#       # 3) DP Query
+#       - uart.write: { id: uart_bus, data: [0x55,0xAA,0x00,0x08,0x00,0x00,0x07] }
+#       - delay: 150ms
+#       # 4) Status Init (0x03 … 04 07)
+#       - uart.write: { id: uart_bus, data: [0x55,0xAA,0x00,0x03,0x00,0x01,0x04,0x07] }
+#       - delay: 200ms
+#       # 5) Final Heartbeat
+#       - uart.write: { id: uart_bus, data: [0x55,0xAA,0x00,0x00,0x00,0x00,0xFF] }
+#       - logger.log: "Tuya 'Super Short Init' sent"
+#   #  https://community.home-assistant.io/t/tuya-esphome-initialization-failed-current-init-state-0/883789/2?u=trianglesis
+#   - id: tuya_kick
+#     then:
+#       # Wi-Fi state (these are exactly from your reply stream)
+#       - uart.write:                # state = 0
+#           id: uart_bus
+#           data: [0x55,0xAA,0x00,0x03,0x00,0x01,0x00,0x03]
+#       - delay: 80ms
+#       - uart.write:                # state = 2
+#           id: uart_bus
+#           data: [0x55,0xAA,0x00,0x03,0x00,0x01,0x02,0x05]
+#       - delay: 80ms
+#       - uart.write:                # state = 3
+#           id: uart_bus
+#           data: [0x55,0xAA,0x00,0x03,0x00,0x01,0x03,0x06]
+#       - delay: 120ms
+#       # Query product info
+#       - uart.write:
+#           id: uart_bus
+#           data: [0x55,0xAA,0x00,0x01,0x00,0x00,0x00]
+#       - delay: 120ms
+#       # Query all DP status
+#       - uart.write:
+#           id: uart_bus
+#           data: [0x55,0xAA,0x00,0x08,0x00,0x00,0x07]
+
+# Force tuya
+# interval:
+#   - interval: 30s
+#     then:
+#       - if:
+#           condition:
+#             not:
+#               script.is_running: tuya_super_short_init
+#           then:
+#             - script.execute: tuya_super_short_init
+#           else:
+#             - logger.log: "Init skipped: Script still running."
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+  sorting_groups:
+  - id: sorting_group_diagnostic
+    name: "Diagnostic info"
+    sorting_weight: 60
+  - id: sorting_group_service
+    name: "Service"
+    sorting_weight: 90
+
+# https://devices.esphome.io/devices/Tuya-WB5-WiFi-5in1-LED-Controller#rgbww
+light:
+  - platform: "tuya" # dont forget to set the correct mode whit the button on the controller
+    name: "${name}"
+    id: tuya_esp_led1
+    color_interlock: true # infinite loop isue when false (false is default)
+    gamma_correct: 1 # has built in gamma correct wil cause issuses when changed
+    default_transition_length: 0s # has built in transitions
+    switch_datapoint: 20
+
+    # for brightness
+    dimmer_datapoint: 22
+    min_value: 10  # Tuya min 10
+    max_value: 1000 # Max value is 1000 (default is 255)
+
+    # for Correlated Color Temperature(CCT) or white channels
+    color_temperature_datapoint: 23
+    color_temperature_invert: true #set to true if connected as stated on the controller
+    color_temperature_max_value: 1000 # Max value is 1000 (default is 255)
+    cold_white_color_temperature: 6000K # Change depending on LED strip
+    warm_white_color_temperature: 2700K # Change depending on LED strip
+
+    # for RGB channels
+    color_datapoint: 24
+    color_type: hsv
+    
+    # Ensure the light turns on by default if the physical switch is actuated.
+    restore_mode: RESTORE_DEFAULT_OFF
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "ESP IP Address"
+      web_server:
+        sorting_group_id: sorting_group_diagnostic 
+    ssid:
+      name: "ESP Connected SSID"
+      web_server:
+        sorting_group_id: sorting_group_diagnostic
+    bssid:
+      name: "ESP Connected BSSID"
+      web_server:
+        sorting_group_id: sorting_group_diagnostic
+    mac_address:
+      name: "ESP Mac Wifi Address"
+      web_server:
+        sorting_group_id: sorting_group_diagnostic
+    dns_address:
+      name: "ESP DNS Address"
+      web_server:
+        sorting_group_id: sorting_group_diagnostic
+
+sensor:
+  - platform: uptime
+    name: "${friendly_name} Uptime"
+    web_server:
+      sorting_group_id: sorting_group_diagnostic
+
+  - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    web_server:
+      sorting_group_id: sorting_group_diagnostic
+
+  - platform: copy # Reports the WiFi signal strength in %
+    source_id: wifi_signal_db
+    name: "WiFi Signal Percent"
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+    unit_of_measurement: "Signal %"
+    device_class: ""
+    web_server:
+      sorting_group_id: sorting_group_diagnostic
+
+button:
+- platform: restart
+  name: "Restart"
+  web_server:
+    sorting_group_id: sorting_group_service
+# - platform: template
+#   name: "Kick Tuya Handshake"
+#   on_press:
+#     - script.execute: tuya_kick
+#   web_server:
+#     sorting_group_id: sorting_group_service
