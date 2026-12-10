@@ -2,13 +2,13 @@
 # Definition: definitions/boards/esp32-c6-devkitc-1/manifest.yaml
 
 substitutions:
-  name: "easun-tst"
-  friendly_name: SMGII-tst
+  name: "easun"
+  friendly_name: SMGII
   device_description: "Monitor and control a ISolar/EASUN SMG II inverter via RS232"
 
 esphome:
-  name: "easun-tst"
-  friendly_name: SMGII-tst
+  name: "easun"
+  friendly_name: SMGII
   project:
     name: "syssi.esphome-smg-ii"
     version: 1.5.0
@@ -84,8 +84,8 @@ web_server:
 uart:
   - id: uart_0
     baud_rate: 9600
-    tx_pin: GPIO18
-    rx_pin: GPIO09
+    tx_pin: GPIO09
+    rx_pin: GPIO18
 
 modbus:
   - id: modbus0
@@ -653,7 +653,18 @@ sensor:
     accuracy_decimals: 0
     web_server:
       sorting_group_id: sorting_group_general_info
-
+    on_value_range:
+      - above: 55
+        then:
+          - fan.turn_on: fan1_controller
+          - fan.cycle_speed:
+              id: fan1_controller
+              off_speed_cycle: false
+          - fan.turn_on: fan3_controller
+          - fan.cycle_speed:
+              id: fan3_controller
+              off_speed_cycle: false
+      
   - platform: modbus_controller
     modbus_controller_id: smg0
     name: "${name} dcdc temperature history"
@@ -680,6 +691,17 @@ sensor:
     accuracy_decimals: 0
     web_server:
       sorting_group_id: sorting_group_general_info
+    on_value_range:
+      - above: 55
+        then:
+          - fan.turn_on: fan1_controller
+          - fan.cycle_speed:
+              id: fan1_controller
+              off_speed_cycle: false
+          - fan.turn_on: fan3_controller
+          - fan.cycle_speed:
+              id: fan3_controller
+              off_speed_cycle: false
 
   - platform: modbus_controller
     modbus_controller_id: smg0
@@ -1633,6 +1655,10 @@ button:
             auto cmd = esphome::modbus_controller::ModbusCommandItem::create_write_multiple_command(id(smg0), 426, 1, {1});
             id(smg0)->queue_command(cmd);
 
+  - platform: restart
+    name: "Restart"
+    
+            
 ### PWM CONTROLLER
 output:
   - platform: ledc
@@ -1664,6 +1690,7 @@ fan:
     output: fan1_pwm
     speed_count: 7
     icon: "mdi:fan"
+    restore_mode: ALWAYS_ON
     web_server:
       sorting_group_id: sorting_group_fan_options
   - platform: speed
@@ -1672,6 +1699,7 @@ fan:
     output: fan2_pwm
     speed_count: 7
     icon: "mdi:fan"
+    restore_mode: ALWAYS_ON
     web_server:
       sorting_group_id: sorting_group_fan_options
   - platform: speed
@@ -1680,6 +1708,7 @@ fan:
     output: fan3_pwm
     speed_count: 7
     icon: "mdi:fan"
+    restore_mode: ALWAYS_ON
     web_server:
       sorting_group_id: sorting_group_fan_options
   - platform: speed
