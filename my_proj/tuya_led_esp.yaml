@@ -3,8 +3,8 @@ substitutions:
   friendly_name: Tuya LED 1
 
 esphome:
-  name: tuya-esp32-c6
-  friendly_name: Tuya LED 1
+  name: ${name}
+  friendly_name: ${friendly_name}
   on_boot:
     priority: 700
     then:
@@ -51,25 +51,26 @@ logger:
   # baud_rate: 115200
   baud_rate: 0
   # hardware_uart: USB_SERIAL_JTAG
+
 api:
   encryption:
     key: !secret api_key
+
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # Uses the api encryption key.
+    encryption:
+
 wifi:
   networks:
-  - ssid: !secret wifi_ssid
-    password: !secret wifi_password
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
     ssid: "${friendly_name}"
     password: !secret fall_back_wifi_password
   reboot_timeout: 300s
   fast_connect: true
-
-debug:
-  update_interval: 60s
 
 script:
   - id: tuya_super_short_init
@@ -130,21 +131,10 @@ interval:
 
 captive_portal:
 
-web_server:
-  port: 80
-  version: 3
-  sorting_groups:
-  - id: sorting_group_diagnostic
-    name: "Diagnostic info"
-    sorting_weight: 60
-  - id: sorting_group_service
-    name: "Service"
-    sorting_weight: 90
-
 # https://devices.esphome.io/devices/Tuya-WB5-WiFi-5in1-LED-Controller#rgbww
 light:
   - platform: "tuya" # dont forget to set the correct mode whit the button on the controller
-    name: "${name}"
+    name: None # entity takes the device friendly_name
     id: tuya_esp_led1
     color_interlock: true # infinite loop isue when false (false is default)
     gamma_correct: 1 # has built in gamma correct wil cause issuses when changed
@@ -166,64 +156,51 @@ light:
     # for RGB channels
     color_datapoint: 24
     color_type: hsv
-    
-    # Ensure the light turns on by default if the physical switch is actuated.
+
+    # Restore last state after power-up / reboot; off if none saved.
     restore_mode: RESTORE_DEFAULT_OFF
 
 text_sensor:
   - platform: wifi_info
     ip_address:
-      name: "ESP IP Address"
-      web_server:
-        sorting_group_id: sorting_group_diagnostic 
+      name: "IP Address"
+      entity_category: diagnostic
     ssid:
-      name: "ESP Connected SSID"
-      web_server:
-        sorting_group_id: sorting_group_diagnostic
-    bssid:
-      name: "ESP Connected BSSID"
-      web_server:
-        sorting_group_id: sorting_group_diagnostic
-    mac_address:
-      name: "ESP Mac Wifi Address"
-      web_server:
-        sorting_group_id: sorting_group_diagnostic
-    dns_address:
-      name: "ESP DNS Address"
-      web_server:
-        sorting_group_id: sorting_group_diagnostic
+      name: "Connected SSID"
+      entity_category: diagnostic
 
 sensor:
   - platform: uptime
-    name: "${friendly_name} Uptime"
-    web_server:
-      sorting_group_id: sorting_group_diagnostic
+    name: "Uptime"
+    entity_category: diagnostic
 
   - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
     name: "WiFi Signal dB"
     id: wifi_signal_db
     update_interval: 60s
-    web_server:
-      sorting_group_id: sorting_group_diagnostic
+    entity_category: diagnostic
 
   - platform: copy # Reports the WiFi signal strength in %
     source_id: wifi_signal_db
     name: "WiFi Signal Percent"
     filters:
       - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
-    unit_of_measurement: "Signal %"
-    device_class: ""
-    web_server:
-      sorting_group_id: sorting_group_diagnostic
+    unit_of_measurement: "%"
+    entity_category: diagnostic
 
 button:
-- platform: restart
-  name: "Restart"
-  web_server:
-    sorting_group_id: sorting_group_service
-- platform: template
-  name: "Kick Tuya Handshake"
-  on_press:
-    - script.execute: tuya_kick
-  web_server:
-    sorting_group_id: sorting_group_service
+  - platform: restart
+    name: "Restart"
+    entity_category: config
+
+  - platform: template
+    name: "Kick Tuya Handshake"
+    entity_category: config
+    on_press:
+      - script.execute: tuya_kick
+
+  # Recovery: reboots into safe mode (WiFi + OTA only) if a bad
+  # config makes the device unstable, so it can still be reflashed over WiFi.
+  - platform: safe_mode
+    name: "Safe Mode Boot"
+    entity_category: config
