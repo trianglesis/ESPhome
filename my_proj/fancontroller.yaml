@@ -11,7 +11,7 @@ esphome:
   friendly_name: SMGII
   project:
     name: "syssi.esphome-smg-ii"
-    version: 1.5.0
+    version: 1.6.0
 
 esp32:
   board: esp32-c6-devkitc-1
@@ -96,14 +96,12 @@ modbus_controller:
   - id: smg0
     address: 0x01
     modbus_id: modbus0
-    command_throttle: 200ms
     update_interval: 60s
   # Faster update for most critical values!
   # Exclude from HA recorder!
   - id: smgfast
     address: 0x01
     modbus_id: modbus0
-    command_throttle: 200ms
     update_interval: 250ms
 
 #### SENSORS
@@ -1229,7 +1227,6 @@ text_sensor:
     name: "${name} fault"
     address: 100
     register_type: holding
-    register_count: 2
     response_size: 4
     raw_encode: HEXBYTES
     icon: mdi:alert-circle
@@ -1287,7 +1284,6 @@ text_sensor:
     name: "${name} fault history"
     address: 100
     register_type: holding
-    register_count: 2
     response_size: 4
     raw_encode: HEXBYTES
     icon: mdi:alert-circle
@@ -1346,7 +1342,6 @@ text_sensor:
     name: "${name} warning"
     address: 108
     register_type: holding
-    register_count: 2
     response_size: 4
     raw_encode: HEXBYTES
     icon: mdi:alert-circle
@@ -1651,9 +1646,11 @@ button:
     icon: mdi:restore
     on_press:
       then:
-        - lambda: |-
-            auto cmd = esphome::modbus_controller::ModbusCommandItem::create_write_multiple_command(id(smg0), 426, 1, {1});
-            id(smg0)->queue_command(cmd);
+        - modbus_client.write_multiple_registers:
+            modbus_id: modbus0
+            address: 0x01
+            start_address: 426
+            values: [1]
 
   - platform: restart
     name: "Restart"
