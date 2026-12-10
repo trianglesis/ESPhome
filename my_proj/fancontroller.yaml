@@ -5,6 +5,13 @@ substitutions:
   name: "easun"
   friendly_name: SMGII
   device_description: "Monitor and control a ISolar/EASUN SMG II inverter via RS232"
+  # Fan 1 + 3 auto control: max(DCDC, inverter) temperature in °C.
+  # Below LOW -> speed 1, LOW -> 2, MID -> 4, HIGH -> 7 (of 7).
+  fan_temp_low: "40"
+  fan_temp_mid: "50"
+  fan_temp_high: "55"
+  # Step down only when the temperature is this far below the step's threshold.
+  fan_temp_hysteresis: "3"
 
 esphome:
   name: "easun"
@@ -33,7 +40,8 @@ api:
     key: !secret api_key
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # Uses the api encryption key.
+    encryption:
 wifi:
   networks:
   - ssid: !secret wifi_ssid
@@ -53,6 +61,7 @@ time:
 web_server:
   compression: gzip
   port: 80
+  ota: false # plaintext /update would bypass OTA encryption
   version: 3
   sorting_groups:
   - id: sorting_group_general_info
@@ -97,12 +106,13 @@ modbus_controller:
     address: 0x01
     modbus_id: modbus0
     update_interval: 60s
-  # Faster update for most critical values!
-  # Exclude from HA recorder!
+  # Faster update for most critical values (temperatures drive the fans).
+  # Exclude from HA recorder! The "... history" copies are for HA history.
+  # 9600 baud RS232 + send_wait_time can't sustain faster than ~1-2 s.
   - id: smgfast
     address: 0x01
     modbus_id: modbus0
-    update_interval: 250ms
+    update_interval: 2s
 
 #### SENSORS
 sensor:
@@ -110,11 +120,13 @@ sensor:
   # Network info
   - platform: wifi_signal
     name: "${friendly_name} WiFi Signal"
+    entity_category: diagnostic
     update_interval: 300s
     web_server:
       sorting_group_id: sorting_group_diagnostic
   - platform: uptime
     name: "${friendly_name} Uptime"
+    entity_category: diagnostic
     update_interval: 120s
     web_server:
       sorting_group_id: sorting_group_diagnostic
@@ -122,7 +134,11 @@ sensor:
   # FAN Tachometer: Pulse Counter
   - platform: pulse_counter
     id: fan1_tachometer
-    pin: GPIO21
+    pin:
+      number: GPIO21
+      mode:
+        input: true
+        pullup: true # fan tach is open-collector
     name: "Fan 1 RPM"
     unit_of_measurement: 'RPM'
     icon: 'mdi:fan'
@@ -133,7 +149,11 @@ sensor:
       sorting_group_id: sorting_group_fan_options
   - platform: pulse_counter
     id: fan2_tachometer
-    pin: GPIO23
+    pin:
+      number: GPIO23
+      mode:
+        input: true
+        pullup: true # fan tach is open-collector
     name: "Fan 2 RPM"
     unit_of_measurement: 'RPM'
     icon: 'mdi:fan'
@@ -144,7 +164,11 @@ sensor:
       sorting_group_id: sorting_group_fan_options
   - platform: pulse_counter
     id: fan3_tachometer
-    pin: GPIO05
+    pin:
+      number: GPIO05
+      mode:
+        input: true
+        pullup: true # fan tach is open-collector
     name: "Fan 3 RPM"
     unit_of_measurement: 'RPM'
     icon: 'mdi:fan'
@@ -155,7 +179,11 @@ sensor:
       sorting_group_id: sorting_group_fan_options
   - platform: pulse_counter
     id: fan4_tachometer
-    pin: GPIO07
+    pin:
+      number: GPIO07
+      mode:
+        input: true
+        pullup: true # fan tach is open-collector
     name: "Fan 4 RPM"
     unit_of_measurement: 'RPM'
     icon: 'mdi:fan'
@@ -166,7 +194,13 @@ sensor:
       sorting_group_id: sorting_group_fan_options
   - platform: pulse_counter
     id: fan5_tachometer
-    pin: GPIO03
+    pin:
+      number: GPIO03
+      mode:
+        input: true
+        pullup: true # fan tach is open-collector
+    # ESP32-C6 has only 4 hardware PCNT units
+    use_pcnt: false
     name: "Fan 5 RPM"
     unit_of_measurement: 'RPM'
     icon: 'mdi:fan'
@@ -254,6 +288,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} operation mode id"
+    id: smg_operation_mode_id
     address: 201
     register_type: holding
     value_type: U_WORD
@@ -261,13 +296,14 @@ sensor:
     web_server:
       sorting_group_id: sorting_group_general_info
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_operation_mode_id
     name: "${name} operation mode id history"
-    address: 201
-    register_type: holding
-    value_type: U_WORD
-    accuracy_decimals: 0
+    filters:
+      # publish on every change, otherwise once a minute
+      - or:
+          - delta: 0.5
+          - throttle: 60s
     web_server:
       sorting_group_id: sorting_group_general_info
 
@@ -445,6 +481,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} output active power"
+    id: smg_output_active_power
     address: 213
     register_type: holding
     value_type: S_WORD
@@ -455,16 +492,11 @@ sensor:
     web_server:
       sorting_group_id: sorting_group_invertor_sensors
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_output_active_power
     name: "${name} output active power history"
-    address: 213
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "W"
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
+    filters:
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_invertor_sensors
 
@@ -486,6 +518,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} battery average voltage"
+    id: smg_battery_average_voltage
     address: 215
     register_type: holding
     value_type: S_WORD
@@ -498,18 +531,11 @@ sensor:
     web_server:
       sorting_group_id: sorting_group_battery_sensors
       
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_battery_average_voltage
     name: "${name} battery average voltage history"
-    address: 215
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "V"
-    device_class: voltage
-    state_class: measurement
-    accuracy_decimals: 1
     filters:
-      - multiply: 0.1
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_battery_sensors
 
@@ -547,22 +573,14 @@ sensor:
       - component.update: smg0_discharging_power
       - component.update: smg0_charging_power
         
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg0_battery_average_power
     name: "${name} battery average power history"
     id: smg0_battery_average_power_history
-    address: 217
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "W"
-    device_class: power
-    state_class: measurement
-    accuracy_decimals: 0
+    filters:
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_battery_sensors
-    on_value:
-      - component.update: smg0_discharging_power
-      - component.update: smg0_charging_power
 
   # # PV average voltage                                   0.1V     Int   219 1 R
   # - platform: modbus_controller
@@ -642,6 +660,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} dcdc temperature"
+    id: smg_dcdc_temperature
     address: 226
     register_type: holding
     value_type: S_WORD
@@ -651,28 +670,12 @@ sensor:
     accuracy_decimals: 0
     web_server:
       sorting_group_id: sorting_group_general_info
-    on_value_range:
-      - above: 55
-        then:
-          - fan.turn_on: fan1_controller
-          - fan.cycle_speed:
-              id: fan1_controller
-              off_speed_cycle: false
-          - fan.turn_on: fan3_controller
-          - fan.cycle_speed:
-              id: fan3_controller
-              off_speed_cycle: false
       
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_dcdc_temperature
     name: "${name} dcdc temperature history"
-    address: 226
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "°C"
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 0
+    filters:
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_general_info
 
@@ -680,6 +683,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} inverter temperature"
+    id: smg_inverter_temperature
     address: 227
     register_type: holding
     value_type: S_WORD
@@ -689,28 +693,12 @@ sensor:
     accuracy_decimals: 0
     web_server:
       sorting_group_id: sorting_group_general_info
-    on_value_range:
-      - above: 55
-        then:
-          - fan.turn_on: fan1_controller
-          - fan.cycle_speed:
-              id: fan1_controller
-              off_speed_cycle: false
-          - fan.turn_on: fan3_controller
-          - fan.cycle_speed:
-              id: fan3_controller
-              off_speed_cycle: false
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_inverter_temperature
     name: "${name} inverter temperature history"
-    address: 227
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "°C"
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 0
+    filters:
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_general_info
 
@@ -718,6 +706,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} battery state of charge"
+    id: smg_battery_state_of_charge
     address: 229
     register_type: holding
     value_type: U_WORD
@@ -728,16 +717,11 @@ sensor:
     web_server:
       sorting_group_id: sorting_group_battery_sensors
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_battery_state_of_charge
     name: "${name} battery state of charge history"
-    address: 229
-    register_type: holding
-    value_type: U_WORD
-    unit_of_measurement: "%"
-    device_class: battery
-    state_class: measurement
-    accuracy_decimals: 0
+    filters:
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_battery_sensors
 
@@ -745,6 +729,7 @@ sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} battery average current"
+    id: smg_battery_average_current
     address: 232
     register_type: holding
     value_type: S_WORD
@@ -757,18 +742,11 @@ sensor:
     web_server:
       sorting_group_id: sorting_group_battery_sensors
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_battery_average_current
     name: "${name} battery average current history"
-    address: 232
-    register_type: holding
-    value_type: S_WORD
-    unit_of_measurement: "A"
-    device_class: current
-    state_class: measurement
-    accuracy_decimals: 1
     filters:
-      - multiply: 0.1
+      - throttle_average: 60s
     web_server:
       sorting_group_id: sorting_group_battery_sensors
 
@@ -983,7 +961,7 @@ select:
     use_write_multiple: true
     address: 300
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Single": 0
@@ -1001,7 +979,7 @@ select:
     use_write_multiple: true
     address: 301
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Utility-PV-Battery (UTI)": 0
@@ -1018,7 +996,7 @@ select:
     use_write_multiple: true
     address: 302
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Wide range": 0
@@ -1033,7 +1011,7 @@ select:
     use_write_multiple: true
     address: 303
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Silent": 0
@@ -1050,7 +1028,7 @@ select:
     use_write_multiple: true
     address: 305
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Timed off": 0
@@ -1065,7 +1043,7 @@ select:
     use_write_multiple: true
     address: 331
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Utility priority": 0
@@ -1082,7 +1060,7 @@ select:
     use_write_multiple: true
     address: 406
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "Local and remotely turn-on allowed": 0
@@ -1097,7 +1075,7 @@ select:
     use_write_multiple: true
     address: 322
     value_type: U_WORD
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     optionsmap:
       "AGM": 0
@@ -1110,11 +1088,27 @@ select:
       "Lib": 8
 
 switch:
+  # Auto speed for fans 1 + 3 from inverter temperatures (see interval:).
+  # Turn off to control those fans manually.
+  - platform: template
+    id: fan_auto_control
+    name: "Fan auto control"
+    icon: mdi:fan-auto
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    on_turn_on:
+      # re-apply the curve on the next interval
+      - lambda: id(fan_auto_level) = -1;
+    web_server:
+      sorting_group_id: sorting_group_fan_options
+
   # LCD automatically returns to the homepage                     Uint  306 1 R/W 0: Do not return automatically, 1: Automatically return after 1 minute
   - platform: modbus_controller
     modbus_controller_id: smg0
     name: "${name} lcd automatically returns to the homepage"
     use_write_multiple: true
+    entity_category: config
     address: 306
     register_type: holding
     bitmask: 1
@@ -1127,6 +1121,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} energy-saving mode"
     use_write_multiple: true
+    entity_category: config
     address: 307
     register_type: holding
     bitmask: 1
@@ -1139,6 +1134,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} overload automatic restart"
     use_write_multiple: true
+    entity_category: config
     address: 308
     register_type: holding
     bitmask: 1
@@ -1151,6 +1147,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} over temperature automatic restart"
     use_write_multiple: true
+    entity_category: config
     address: 309
     register_type: holding
     bitmask: 1
@@ -1163,6 +1160,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} overload transfer to bypass enabled"
     use_write_multiple: true
+    entity_category: config
     address: 310
     register_type: holding
     bitmask: 1
@@ -1175,6 +1173,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} battery Eq mode is enabled"
     use_write_multiple: true
+    entity_category: config
     address: 313
     register_type: holding
     bitmask: 1
@@ -1187,6 +1186,7 @@ switch:
     modbus_controller_id: smg0
     name: "${name} remote switch"
     use_write_multiple: true
+    entity_category: config
     address: 420
     register_type: holding
     bitmask: 1
@@ -1199,22 +1199,27 @@ text_sensor:
   - platform: wifi_info
     ip_address:
       name: "${friendly_name} IP Address"
+      entity_category: diagnostic
       web_server:
           sorting_group_id: sorting_group_diagnostic
     ssid:
       name: "${friendly_name} Connected SSID"
+      entity_category: diagnostic
       web_server:
           sorting_group_id: sorting_group_diagnostic
     bssid:
       name: "${friendly_name} Connected BSSID"
+      entity_category: diagnostic
       web_server:
           sorting_group_id: sorting_group_diagnostic
     mac_address:
       name: "${friendly_name} Mac Wifi Address"
+      entity_category: diagnostic
       web_server:
           sorting_group_id: sorting_group_diagnostic
     dns_address:
       name: "${friendly_name} DNS Address"
+      entity_category: diagnostic
       web_server:
           sorting_group_id: sorting_group_diagnostic
   # INVERTER
@@ -1225,6 +1230,7 @@ text_sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} fault"
+    id: smg_fault
     address: 100
     register_type: holding
     response_size: 4
@@ -1279,60 +1285,9 @@ text_sensor:
     web_server:
       sorting_group_id: sorting_group_general_info
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_fault
     name: "${name} fault history"
-    address: 100
-    register_type: holding
-    response_size: 4
-    raw_encode: HEXBYTES
-    icon: mdi:alert-circle
-    lambda: |-
-      static const uint8_t FAULTS_SIZE = 27;
-      static const char *const FAULTS[FAULTS_SIZE] = {
-          "Over temperature of inverter module",                     // 0000 0000 0000 0000 0000 0000 0000 0001 (1)
-          "Over temperature of DCDC module",                         // 0000 0000 0000 0000 0000 0000 0000 0010 (2)
-          "Battery over voltage",                                    // 0000 0000 0000 0000 0000 0000 0000 0100 (3)
-          "PV module over temperature",                              // 0000 0000 0000 0000 0000 0000 0000 1000 (4)
-          "Output short circuit",                                    // 0000 0000 0000 0000 0000 0000 0001 0000 (5)
-          "Inverter over voltage",                                   // 0000 0000 0000 0000 0000 0000 0010 0000 (6)
-          "Output over load",                                        // 0000 0000 0000 0000 0000 0000 0100 0000 (7)
-          "Bus over voltage",                                        // 0000 0000 0000 0000 0000 0000 1000 0000 (8)
-          "Bus soft start timed out",                                // 0000 0000 0000 0000 0000 0001 0000 0000 (9)
-          "PV over current",                                         // 0000 0000 0000 0000 0000 0010 0000 0000 (10)
-          "PV over voltage",                                         // 0000 0000 0000 0000 0000 0100 0000 0000 (11)
-          "Battery over current",                                    // 0000 0000 0000 0000 0000 1000 0000 0000 (12)
-          "Inverter over current",                                   // 0000 0000 0000 0000 0001 0000 0000 0000 (13)
-          "Bus low voltage",                                         // 0000 0000 0000 0000 0010 0000 0000 0000 (14)
-          "Reserve (Bit 15)",                                        // 0000 0000 0000 0000 0100 0000 0000 0000 (15)
-          "Inverter DC component is too high",                       // 0000 0000 0000 0000 1000 0000 0000 0000 (16)
-          "Reserve (Bit 17)",                                        // 0000 0000 0000 0001 0000 0000 0000 0000 (17)
-          "The zero bias of output current is too large",            // 0000 0000 0000 0010 0000 0000 0000 0000 (18)
-          "The zero bias of inverter current is too large",          // 0000 0000 0000 0100 0000 0000 0000 0000 (19)
-          "The zero bias of battery current is too large",           // 0000 0000 0000 1000 0000 0000 0000 0000 (20)
-          "The zero bias of PV current is too large",                // 0000 0000 0001 0000 0000 0000 0000 0000 (21)
-          "Inverter low voltage",                                    // 0000 0000 0010 0000 0000 0000 0000 0000 (22)
-          "Inverter negative power protection",                      // 0000 0000 0100 0000 0000 0000 0000 0000 (23)
-          "The host in the parallel system is lost",                 // 0000 0000 1000 0000 0000 0000 0000 0000 (24)
-          "Synchronization signal abnormal in the parallel system",  // 0000 0001 0000 0000 0000 0000 0000 0000 (25)
-          "The battery type is incompatible",                        // 0000 0010 0000 0000 0000 0000 0000 0000 (26)
-          "Parallel versions are incompatible",                      // 0000 0100 0000 0000 0000 0000 0000 0000 (27)
-      };
-      std::string values = "";
-
-      uint32_t mask = modbus::helpers::dword_from_hex_str(x, 0);
-      if (mask) {
-        for (int i = 0; i < FAULTS_SIZE; i++) {
-          if (mask & (1 << i)) {
-            values.append(FAULTS[i]);
-            values.append(";");
-          }
-        }
-        if (!values.empty()) {
-          values.pop_back();
-        }
-      }
-      return values;
     web_server:
       sorting_group_id: sorting_group_general_info
 
@@ -1390,6 +1345,7 @@ text_sensor:
   - platform: modbus_controller
     modbus_controller_id: smgfast
     name: "${name} operation mode"
+    id: smg_operation_mode
     address: 201
     register_type: holding
     raw_encode: HEXBYTES
@@ -1409,25 +1365,9 @@ text_sensor:
     web_server:
       sorting_group_id: sorting_group_general_info
 
-  - platform: modbus_controller
-    modbus_controller_id: smg0
+  - platform: copy
+    source_id: smg_operation_mode
     name: "${name} operation mode history"
-    address: 201
-    register_type: holding
-    raw_encode: HEXBYTES
-    icon: mdi:information
-    lambda: |-
-      uint16_t value = modbus::helpers::word_from_hex_str(x, 0);
-      switch (value) {
-        case 0: return std::string("Power On");
-        case 1: return std::string("Standby");
-        case 2: return std::string("Mains");
-        case 3: return std::string("Off-Grid");
-        case 4: return std::string("Bypass");
-        case 5: return std::string("Charging");
-        case 6: return std::string("Fault");
-      }
-      return std::string("Unknown");
     web_server:
       sorting_group_id: sorting_group_general_info
 
@@ -1447,7 +1387,7 @@ number:
     max_value: 240.0
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1467,7 +1407,7 @@ number:
     max_value: 60.0
     step: 0.01
     unit_of_measurement: "Hz"
-    # entity_category: config
+    entity_category: config
     icon: mdi:cog
     lambda: "return x * 0.01f;"
     write_lambda: |-
@@ -1487,7 +1427,7 @@ number:
     max_value: 30.0
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-high
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1507,7 +1447,7 @@ number:
     max_value: 29.8
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-high
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1527,7 +1467,7 @@ number:
     max_value: 29.2
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1547,7 +1487,7 @@ number:
     max_value: 29.0
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-low
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1567,7 +1507,7 @@ number:
     max_value: 29.0
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-low
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1587,7 +1527,7 @@ number:
     max_value: 29.0
     step: 0.1
     unit_of_measurement: "V"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-low
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1607,7 +1547,7 @@ number:
     max_value: 90
     step: 0.1
     unit_of_measurement: "A"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-charging
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1627,7 +1567,7 @@ number:
     max_value: 90
     step: 0.1
     unit_of_measurement: "A"
-    # entity_category: config
+    entity_category: config
     icon: mdi:battery-charging
     lambda: "return x * 0.1f;"
     write_lambda: |-
@@ -1643,6 +1583,7 @@ button:
   # Exit the fault mode                                           Uint  426   W   1: Exit the fault state
   - platform: template
     name: "${name} exit fault state"
+    entity_category: config
     icon: mdi:restore
     on_press:
       then:
@@ -1654,8 +1595,51 @@ button:
 
   - platform: restart
     name: "Restart"
+    entity_category: config
     
             
+### FAN AUTO CONTROL
+globals:
+  # Current curve step (0..3); -1 = not applied yet.
+  - id: fan_auto_level
+    type: int
+    initial_value: "-1"
+
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            switch.is_on: fan_auto_control
+          then:
+            - lambda: |-
+                const float t_dcdc = id(smg_dcdc_temperature).state;
+                const float t_inv = id(smg_inverter_temperature).state;
+                if (std::isnan(t_dcdc) && std::isnan(t_inv)) {
+                  return;  // no data from the inverter: keep current speed
+                }
+                const float t = std::isnan(t_dcdc) ? t_inv
+                              : std::isnan(t_inv)  ? t_dcdc
+                              : std::max(t_dcdc, t_inv);
+
+                // Step i is entered at ON_TEMP[i] and left below ON_TEMP[i] - hysteresis.
+                static const float ON_TEMP[] = {-1000.0f, ${fan_temp_low}, ${fan_temp_mid}, ${fan_temp_high}};
+                static const int SPEED[] = {1, 2, 4, 7};
+                const float HYST = ${fan_temp_hysteresis};
+
+                const int prev = id(fan_auto_level);
+                int level = prev < 0 ? 0 : prev;
+                while (level < 3 && t >= ON_TEMP[level + 1]) level++;
+                while (level > 0 && t < ON_TEMP[level] - HYST) level--;
+                if (level == prev) {
+                  return;  // only act on step changes; manual tweaks stay until then
+                }
+                id(fan_auto_level) = level;
+                ESP_LOGI("fan_auto", "%.0f °C -> step %d, speed %d/7", t, level, SPEED[level]);
+                for (auto *f : {id(fan1_controller), id(fan3_controller)}) {
+                  f->turn_on().set_speed(SPEED[level]).perform();
+                }
+
 ### PWM CONTROLLER
 output:
   - platform: ledc
