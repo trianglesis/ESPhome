@@ -1,6 +1,23 @@
 
 # Using ESP Home as local env
 
+## Current environment (2026-12-31)
+
+Everything is in `/home/user/esphome-experiments/`, only for this project. `/home/user/esphome` belongs to the HomeAssistant project, don't use it.
+
+```shell
+source /home/user/esphome-experiments/env.sh
+esphome config /mnt/d/Projects/GH/ESPhome/my_proj/lift.yaml
+```
+
+`env.sh` activates `venv` and keeps ESP-IDF (`idf`), PlatformIO (`platformio`) and builds (`data`) in that folder. Configs are read from `my_proj`, with its `secrets.yaml`; nothing is copied.
+
+To update ESPHome: `/home/user/esphome-experiments/uv/bin/uv pip install --python /home/user/esphome-experiments/venv/bin/python esphome==<version>`
+
+The rest of this page is older notes.
+
+## Older notes
+
 - https://esphome.io/guides/installing_esphome
 
 Needed:

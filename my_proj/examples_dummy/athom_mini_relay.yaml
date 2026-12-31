@@ -7,7 +7,7 @@ esphome:
   name_add_mac_suffix: false
 api:
   encryption:
-    key: KEEEEY
+    key: !secret example_athom_mini_relay_api_key
 
 
 wifi:

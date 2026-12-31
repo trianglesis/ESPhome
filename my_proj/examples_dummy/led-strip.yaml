@@ -18,7 +18,7 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "i0c8LjKa8OCe5ptf3vgBfhIBoioPIqUSlmeMi3p7PM0="
+    key: !secret example_led_strip_api_key
 ota:
   - platform: esphome
 
@@ -29,7 +29,7 @@ wifi:
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
     ssid: "Led-Strip Fallback Hotspot"
-    password: "5robdiWDNYRh"
+    password: !secret example_led_strip_ap_password
 
 captive_portal:
 

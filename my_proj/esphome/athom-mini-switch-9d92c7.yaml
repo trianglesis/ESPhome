@@ -7,7 +7,7 @@ esphome:
   name_add_mac_suffix: false
 api:
   encryption:
-    key: olv6RbbqEc02cztvpry4gCPfgLJj2P1+UrDIRK695T0=
+    key: !secret athom_mini_switch_api_key
 
 
 wifi:

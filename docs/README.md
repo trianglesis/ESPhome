@@ -18,15 +18,21 @@ source venv/bin/activate
 
 ## RUN
 
+On Windows, from the project folder:
+
 ```shell
-# D:\Projects\ESP\ESPHome\ESPhome\my_proj
-ls /mnt/d/Projects/ESP/ESPHome/
-ls /mnt/d/Projects/ESP/ESPHome/ESPhome/my_proj/
-# 
-esphome dashboard --port=8080 --address=127.0.0.1 /mnt/d/Projects/ESP/ESPHome/ESPhome/my_proj/
-esphome compile /mnt/d/Projects/ESP/ESPHome/ESPhome/my_proj/bedroom-co2.yaml
+venv\Scripts\esphome.exe config my_proj\lift.yaml
+venv\Scripts\esphome.exe compile my_proj\lift.yaml
 ```
 
+Fallback in WSL (`OracleLinux_9_5`), in this project's own environment:
+
+```shell
+source /home/user/esphome-experiments/env.sh
+esphome compile /mnt/d/Projects/GH/ESPhome/my_proj/lift.yaml
+```
+
+Live devices belong to the HomeAssistant project. See the [project status](project/Status.md).
 
 ## My ESPHome project examples
 

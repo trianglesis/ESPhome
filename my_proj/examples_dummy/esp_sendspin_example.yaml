@@ -41,11 +41,11 @@ psram:
 
 api:
   encryption:
-    key: "wTd6leVJzcgJJTafi9+mnwUbEebRFPuIlC51s0p7VqU="
+    key: !secret example_sendspin_api_key
 
 ota:
   - platform: esphome
-    password: "8d45d94592a23388eb022aa76e2cb71f"
+    password: !secret example_sendspin_ota_password
 
 wifi:
   ssid: !secret wifi_ssid

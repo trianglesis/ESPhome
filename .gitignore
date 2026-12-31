@@ -11,3 +11,6 @@ my_proj/secrets.yaml
 my_proj/.device-builder-peer-link-key.bin
 my_proj/.device-builder-preferences.json
 my_proj/.device-builder.json
+
+# Credentials taken out of configs, for review. Never commit.
+secrets_WARNING.yaml

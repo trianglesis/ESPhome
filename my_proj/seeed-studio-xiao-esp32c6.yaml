@@ -15,7 +15,7 @@ logger:
 
 api:
   encryption:
-    key: "oYggoJyX7uJtk7V8l9vYeVQ0SuKMGxmWUazWr20rkZ4="
+    key: !secret seeed_xiao_esp32c6_api_key
 
 ota:
   - platform: esphome
@@ -25,6 +25,6 @@ wifi:
   password: !secret wifi_password
   ap:
     ssid: Seeed Studio XI Fallback Hotspot
-    password: "xWZeCoQCR9Er"
+    password: !secret seeed_xiao_esp32c6_ap_password
 
 captive_portal:

@@ -46,7 +46,7 @@ wifi:
     - script.execute: draw_display
   ap:
     ssid: "Sendspin-Player-1"
-    password: "HpNtkwZG6iMk"
+    password: !secret example_sendspin_2_ap_password
 
 captive_portal:
 

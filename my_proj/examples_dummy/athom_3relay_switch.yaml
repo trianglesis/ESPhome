@@ -9,7 +9,7 @@ esphome:
   friendly_name: ${friendly_name}
 api:
   encryption:
-    key: b5xdnYWnpI5GROwRtqsPAQlSlRrRGsl2Rip6ijdfUUs=
+    key: !secret example_athom_3relay_api_key
 
 
 wifi:
