@@ -1,0 +1,91 @@
+# DRAFT for Home Assistant, not installed. Data format: LKDS_MQTT.md
+# The topics contain the private ID of the block, so they are secrets of Home Assistant:
+#   elevator_tag1_topic: "<TOPIC DESCRIPTOR>/data/tag1"
+#   elevator_tag5_topic: "<TOPIC DESCRIPTOR>/data/tag5"
+# Read only: nothing here sends anything to the elevator.
+
+mqtt:
+  sensor:
+    - name: "Elevator floor"
+      unique_id: elevator_lkds_floor
+      icon: mdi:elevator
+      state_topic: !secret elevator_tag1_topic
+      # Negative floors: bits 0-6 of byte 0. Bit 7: there is a floor 0
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {% set neg = d[0] % 128 %}
+        {% set zero = d[0] // 128 %}
+        {% if d[7] % 2 == 1 or d[2] < 1 or d[2] > 128 %}unknown
+        {% elif d[2] <= neg %}{{ d[2] - neg - 1 }}
+        {% else %}{{ d[2] - neg - zero }}{% endif %}
+
+    - name: "Elevator movement"
+      unique_id: elevator_lkds_movement
+      icon: mdi:swap-vertical
+      state_topic: !secret elevator_tag1_topic
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {% if d[7] % 2 == 1 %}unknown
+        {% elif d[5] in [2, 129, 132, 135] %}up
+        {% elif d[5] in [3, 130, 133, 136] %}down
+        {% elif d[5] in [4, 128, 131, 134] %}stopped
+        {% elif d[5] == 1 %}moving
+        {% else %}unknown{% endif %}
+
+    - name: "Elevator doors"
+      unique_id: elevator_lkds_doors
+      icon: mdi:elevator-passenger
+      state_topic: !secret elevator_tag1_topic
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {% set door = d[3] if d[3] > 127 else d[3] % 64 %}
+        {% set names = {1: 'opening', 2: 'open', 3: 'closing', 4: 'closed', 5: 'not fully closed', 254: 'locked', 255: 'none'} %}
+        {% if d[7] % 2 == 1 %}unknown{% else %}{{ names.get(door, 'unknown') }}{% endif %}
+
+    - name: "Elevator mode"
+      unique_id: elevator_lkds_mode
+      icon: mdi:cog-outline
+      state_topic: !secret elevator_tag1_topic
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {% set names = {0: 'normal', 1: 'loading', 2: 'fire danger', 3: 'inspection', 4: 'machine room control', 5: 'machine room control', 6: 'parameter input', 7: 'machine room control', 8: 'calibration', 9: 'morning', 10: 'evening', 11: 'attendant', 12: 'switched off remotely', 13: 'fault mode', 14: 'earthquake', 15: 'hospital', 16: 'emergency stop', 17: 'out of service', 18: 'fire alarm', 19: 'firemen', 20: 'evacuation', 21: 'VIP', 22: 'independent', 23: 'parking', 24: 'hall calls first', 25: 'car calls first', 26: 'escalator stop', 27: 'sleep'} %}
+        {% if d[7] % 2 == 1 %}unknown{% else %}{{ names.get(d[8], 'mode ' ~ d[8]) }}{% endif %}
+
+    - name: "Elevator load"
+      unique_id: elevator_lkds_load
+      icon: mdi:weight
+      unit_of_measurement: "%"
+      state_class: measurement
+      state_topic: !secret elevator_tag1_topic
+      # 255 = no load sensor
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {{ none if d[7] % 2 == 1 or d[9] == 255 else d[9] }}
+
+    - name: "Elevator error"
+      unique_id: elevator_lkds_error
+      icon: mdi:alert-circle-outline
+      state_topic: !secret elevator_tag1_topic
+      value_template: >-
+        {% set d = value_json.tag1 %}
+        {% if d[7] % 2 == 1 %}unknown
+        {% elif d[12] == 0 %}none
+        {% else %}{{ '%d:%02X%02X' % (d[12], d[13], d[14]) }}{% endif %}
+
+    - name: "Elevator main drive starts"
+      unique_id: elevator_lkds_main_drive_starts
+      icon: mdi:counter
+      state_class: total_increasing
+      state_topic: !secret elevator_tag5_topic
+      value_template: >-
+        {% set d = value_json.tag5 %}
+        {{ d[0] + d[1] * 256 + d[2] * 65536 + d[3] * 16777216 }}
+
+  binary_sensor:
+    - name: "Elevator controller link"
+      unique_id: elevator_lkds_link
+      device_class: connectivity
+      state_topic: !secret elevator_tag1_topic
+      value_template: >-
+        {% set f = value_json.tag1[7] %}
+        {{ 'ON' if f % 2 == 0 and (f // 2) % 2 == 1 else 'OFF' }}

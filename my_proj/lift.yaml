@@ -26,7 +26,7 @@ wifi:
     ssid: lift Fallback Hotspot
     password: !secret lift_ap_password
   manual_ip:
-    static_ip: 192.168.0.100
-    gateway: 192.168.0.1
+    static_ip: !secret lift_static_ip
+    gateway: !secret lift_gateway
     subnet: 255.255.255.0
 captive_portal:

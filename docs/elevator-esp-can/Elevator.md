@@ -1,0 +1,193 @@
+# Elevator: technical facts
+
+The one place for facts about the elevator and the devices connected to it. Stable facts only: decisions, steps and what is still to confirm are in the [plan](Elevator_ESP_CAN_Plan.md).
+
+## Our units
+
+There are at least **two controllers**, seen on two photos by the user, received 2026-12-31. The names A and B are ours. Which elevator is which is not known yet.
+
+**The project is for unit A** (the user, 2026-12-31). Unit B is in another room and is kept here for reference only.
+
+| | Unit A | Unit B |
+| --- | --- | --- |
+| Rating label, partly hidden | `038.0…SPW01EN01` | `03…NSPW@401EN01` |
+| Terminal blocks | Match V2.0 | Match V2.0 |
+| JP1 (CAN0) | Connected | Hidden behind the wires |
+| JP2 (CAN1) | Connected | Hidden behind the wires |
+| JP3 | Empty | Empty |
+| JP11 | Empty | 01 (`0V`) connected, see the orange cable |
+| DB1 | White cable to the LKDS block | Grey cable with a moulded plug, no print visible |
+| Display on the photo | `d.11.][`: down, floor 11, doors closed | `d.-1.][`: down, floor -1, doors closed |
+
+**Orange cable, unit B:** two wires, not in the factory bundle. One goes to JP11 01 (`0V`), the other looks like JP9 04. In V2.0 that is `X15`, the fire return or firemen switch. So it is probably the fire alarm contact of the building. 🔴 Don't touch or move it.
+
+### Unit A in detail
+
+Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal numbers, **not** the signal names. The board name is not visible.
+
+| Terminals | Signal in V2.0 | Seen on the photo |
+| --- | --- | --- |
+| JP1 01, 02, 03 | CAN0: `GND`, `CANH0`, `CANL0` | Connected. 02 green, 03 blue, as V2.0 gives for CANH and CANL. 01 blue |
+| JP1 04 | `ADDMODE` | Empty |
+| JP2 01, 02, 03 | CAN1: `GND`, `CANH1`, `CANL1` | Connected: yellow, green, blue. So the parallel or group bus is wired, probably to another elevator |
+| JP3 01 to 04 | CAN1 / RS485. V2.0 lists only 3 terminals | Empty |
+| 🔴 JP4 01 to 07 | 110 V AC safety and door lock circuit | Connected, right next to JP3 |
+| 🔴 JP5 01 to 05 | High voltage: brake and main contactor | Connected |
+| JP11 01 to 03 | Analog load input | Empty |
+| DB1 | 9-pin port. V2.0, figure 4.3: hand-held operator | White cable to the LKDS block, see below |
+
+**DB1 cable: it goes to the LKDS block.** Confirmed 2026-12-31 by two photos from the user:
+
+- The print at DB1 reads `ЛНГС.465213.060.610-08` (an earlier blurry photo was misread as `160.810`). The cable at `XP2` of the LKDS block is white, with the same kind of plug and print, only the upper part of the print is hidden.
+- LKDS lists this cable for our block version, -48 "iAStar" (`lb_modern.pdf`, appendix 2).
+- Not followed by eye over its whole length. The drawing gives a length of 2.5 m.
+
+| Cable `…060.610-08` | Value |
+| --- | --- |
+| Plugs | DB9 female on both ends |
+| Wires | Three: 2 to 3, 3 to 2, 5 to 5. A crossed serial cable: data both ways and ground, which fits RS232 |
+| Source | [LKDS drawing](https://lkds.ru/manual/lngs_465213_060_610_08_f_f_nhs.htm), read 2026-12-31 |
+
+On the wide photo of the cabinet the cable leaves to the left, over the cable duct above `SM-11-A`.
+
+**What DB1 is: the port for the LKDS block.** The LKDS manual, page –48 "iAStar", has a photo of the same controller cover (`AStar`, label `NSPW@401EN01`) with DB1 marked as the port to connect to (read 2026-12-31). It agrees with figure 4.3 of V2.0, the hand-held operator port. Table 4.2 of both manuals calls DB1 the link to the drive: that does not fit our units, where the encoder has its own port on the drive. 🔴 Still never unplug it: the LKDS block would lose the controller.
+
+### Cabinet of unit A
+
+One wide photo by the user, 2026-12-31. The names are the labels in the cabinet. What a part does is our reading of its look, unless it says "label". No wiring diagram is visible.
+
+| Label | Where | What it looks like |
+| --- | --- | --- |
+| `UFC` | Top right | The AS380S. Display: down, floor 10, doors closed |
+| `RZ1` | Top left | Green power resistor, probably for braking. 🔴 Can be hot and under high voltage |
+| `UR1` | Top middle | Bridge rectifier |
+| `OCB1`, `OCB2` | Left | Circuit breakers |
+| `SM-11-A` | Left | Relay board, three large relays and a small one |
+| `KMB2`, `KMZ` | Left, below | Contactors |
+| No label visible | Left, below the contactors | Power supply in a metal mesh case. Voltage not readable |
+| `KAP`, `KAY`, `KMY` | Bottom right | Relay with an orange light, relay or small contactor, contactor |
+| No label visible | Bottom left | Black power adapter with a green light and red and black wires. Added later by its look. The router has the same wire colours, so it may feed the router |
+
+### Which manual fits
+
+The user's paper manual is V1.00: its table of contents, page numbers included, is the same as in the web copy (compared 2026-12-31). 🔴 **Its terminal numbers don't fit our units.** V2.0 fits.
+
+| | V1.00 (paper) | V2.0 | Unit A |
+| --- | --- | --- | --- |
+| 🔴 JP1 | 5 terminals, **110 V AC safety circuit** | 4 terminals, CAN0 | 4 terminals, green and blue wires on 02 and 03 |
+| CAN0 | JP4: 1 `GND`, 2 `CANH0`, 3 `CANL0`, 4 `ADDMODE` | JP1, same order | JP1 |
+| CAN1 | JP5 | JP2 | JP2 |
+| RS485 | JP6: 1 `GND`, 2 `RDA`, 3 `RDB` | No port of its own, see JP3 | JP3 is empty |
+| `X15`, fire return | JP8 06 | JP9 04 | |
+| 🔴 JP9 04 | `X24`, **door lock signal** | `X15`, fire return | |
+| JP10 | `DEBUG` port | A terminal block | A terminal block, on unit B too |
+| JP11 | Not in the table | Analog load input | Yes, on unit B too |
+
+V1.00 from photos of its pages 11 to 14 by the user, 2026-12-31. Use V1.00 for descriptions only, never for wiring.
+
+### Display
+
+V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding the CAN data.
+
+| Position | Values |
+| --- | --- |
+| Digit 1 | `U` up, `d` down, `-` stopped |
+| Digits 2 and 3 | Floor. Basements with a minus: `-1` |
+| Digits 4 and 5 | Doors. Full-height brackets: `][` closed, `[]` open. Half-height: the same shapes, closing or opening. `--` door lock not closed |
+
+## STEP AS380S
+
+"V2.0" and "V1.00" are AS380S manuals, "AS380" is the older series.
+
+🔴 JP numbers differ between boards: use only the table of unit A above, not the other manuals.
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| CAN0: car and hall calls | V2.0: JP1. 1 `GND`, 2 `CANH0`, 3 `CANL0`, 4 `ADDMODE` (hall call address learning) | V2.0, table 4.2 |
+| CAN1: parallel and group control | V2.0: JP2. 1 `GND`, 2 `CANH1`, 3 `CANL1`. JP3 is the same, also marked 485A+ and 485B- | V2.0, table 4.2 |
+| JP4 | AS380S V2.0: 110 V AC safety and door lock circuit. AS380: CAN0 | V2.0, table 4.2; AS380 V3.0 |
+| RS485 | V1.00: own port `GND`, `RDA`, `RDB` for community monitoring and IoT. V2.0: only the 485A+ and 485B- marks on JP3 | V1.00 and V2.0, table 4.2 |
+| F44 | Address for monitoring by a PC, 255 = no monitoring | V2.0; AS380 V2.12 |
+| F77 | "Remote intelligent diagnostics enables CAN2 active transmission", 0 or 1, factory setting 0. What it sends is not described. "CAN2" is the port with TXA1+ and TXA1-, so CAN1 in the terminal table. Not in V1.00 | V2.0, pages 43 and 88 |
+| F187 | Which value the start screen shows. AS380 V2.12: 0 number of runs, 2 fault counter of the car and hall CAN, 3 fault counter of the parallel or group CAN. 0 = good, 96 = big problem. AS380S has the same parameter, but its manuals don't list the values | AS380 V2.12; V1.00, page 45; V2.0, chapter 6 |
+| F10, F11 | Offset floor (factory 0), preset number of floors (factory 18, 2 to 64). Needed to turn floor numbers in the data into the shown floor | V1.00, page 40; V2.0, chapter 6 |
+| F23, F181 | Group control mode (0 to 3), number of the elevator in a parallel pair (0 or 1). They show if the elevators are linked over CAN1 | V1.00, pages 40 and 45 |
+| F35 | Fire mode. Bit 3: input X15 is 0 = fire return, 1 = fireman switch | V1.00, page 41 |
+| Interference | The drive can disturb CAN at low speed. The maker's remedy is the PWM mode, F247 with F245 = 2 in V1.00. For the technician only | V1.00, page 49; also in V2.0, chapter 6 |
+| Bus wires | 24 V red (TXV+), GND yellow (TXV-), CANH green (TXA+), CANL blue (TXA-) | V2.0, chapter 5 |
+| Terminators | 120 Ω at each end, 60 Ω measured between TXA+ and TXA- | V2.0, 9.5.3 |
+| Idle voltage to TXV- | TXA+ 2.6 V, TXA- 2.4 V | AS380 V3.0, table 9.1 |
+| Cable | Bus up to 500 m, branches up to 3 m, twisted pair | AS380 V2.12, 4.3.2 |
+| Boards on CAN0 | SM.02/H car top, SM.02/G car panel, SM-04 hall and car displays. SM-04 address: 0 in the car, from 1 at the lowest floor | V2.0, chapters 5 and 9 |
+| Light D50 | CAN0, flashes with traffic | V2.0, table 8.1 |
+| Fault 08 | CAN communication | V2.0, chapter 7 |
+| Drive faults 76 to 88 | 76 output torque too high, 77 speed deviation, 78 bus over-voltage, 79 bus under-voltage, 80 open phase at the output, 81 motor overcurrent at low speed, 82 encoder, 83 current at stop, 84 speed reversed while running, 85 speed at stop, 86 motor phase order, 87 overspeed in the same direction, 88 overspeed in the reverse direction | V1.00, pages 64 and 65 (photos by the user, 2026-12-31). The same in V2.0, chapter 7.2, which has the full list up to 120 |
+
+## LKDS "Обь" lift block 7.x
+
+**We have one**, seen on two photos by the user, received 2026-12-31. It reads **unit A**, see [the DB1 cable](#unit-a-in-detail).
+
+| Our block | Value | Source |
+| --- | --- | --- |
+| Model | Lift block 7.2 "iAStar", `ЛНГС.465213.270-48`, made 12/2021 | Label |
+| Link to the controller | No fault shown: `ОТКАЗ` is off. It is steady red when the serial link is lost | Photo, LKDS manual p. 15 |
+| Interface board | Seems to work: light `1` is green. A photo cannot show whether it blinks | Photo, manual p. 14 |
+| Ethernet (`U2`) | Cable connected, port lights on | Photo |
+| Intercom | `КАБИНА` lit: car connected. `ПРИЯМОК` not lit: no link to the pit intercom | Photo, manual p. 15 |
+| 🔴 `XP3` | Connected. It drives the module that switches the elevator's contactor, `ВКЛ.ЛИФТ` lit = command "on". So this block may be able to switch the elevator off | Photo, manual p. 15 and 17 |
+| `XP5`, its own CAN | In use, 4 wires. 1 `CAN-P` (9 to 24 V), 2 `CAN-L`, 3 `CAN-H`, 4 `CAN-G` | Photo, manual p. 17 |
+| `XP4` 1 and 3 | Bridged: this connects its battery | Photo, manual p. 17 |
+
+🔴 Don't unplug it, restart it, or press its buttons, `Default` included: that one resets the network settings when held (manual p. 13).
+
+General facts, from the saved LKDS documents unless a row says otherwise:
+
+| Fact | Value |
+| --- | --- |
+| STEP controllers | Version "iAStar" (-48), for iAStar and AS380, interface RS232 (lift block 7.2 manual, 2025-06). Type codes: `0x40` iAStar, `0x45` AS380 |
+| MQTT | Topics `<asset_id>/data/tag1`, `tag3`, `tag4`, `tag5`, `tag11`, JSON. Over Wi-Fi from firmware 7.1.9. TLS 1.2 on port 8883: over Ethernet from firmware 7.2.0, over Wi-Fi from 7.3.4. The lowest firmware for MQTT over Ethernet without TLS is not stated |
+| Fields of the topics | See [LKDS_MQTT.md](LKDS_MQTT.md). The block passes on the error code of the controller unchanged, so look it up in chapter 7 of the STEP manual |
+| Firmware for our version | 7.3.6 on the LKDS site, 2026-12-31. So an update to a version with MQTT and TLS exists. The version in our block is not known |
+| Built-in battery | Lasts 2 to 3 years, then should be replaced (LKDS manual, 2.1.9). Our block was made in 12/2021. A flickering `СБРОС` light means it is bad or missing |
+| Switching MQTT on | With `ConfigLBPro`, needs the key of the block |
+| Modbus RTU adapter | 19200 baud, 8N1, address 1 to 32. Functions 04 (read) and 06 (write) |
+| Modbus calls | Register `0x0111`: high byte 1 car call, 2 hall up, 3 hall down (side A), low byte floor 1 to 64. Depends on the elevator controller |
+| Its own CAN bus | 125 kbit/s, 9 to 24 V supply on the cable, up to 350 m |
+
+**Power-off when the dispatcher is lost** (LKDS manual, read 2026-12-31): the block can switch the elevator off when it loses the dispatcher. **By default this is not active.** Our setting is not known.
+
+| Detail | Value |
+| --- | --- |
+| Setting | Cell 88: 1 = never, 0 = active |
+| After | 240 s without the dispatcher, or 16 s after the Ethernet cable is pulled out |
+| How | Not at once: the car finishes the trip, stops at a floor and lets people out, then the power goes off |
+
+🔴 Until the operator confirms cell 88, don't unplug or restart the router or the network cable of the block.
+
+## Router
+
+There is a router for the network of the LKDS block and the elevator (the user, 2026-12-31). Model, addresses and servers: `elevator_net_*` in `my_proj/secrets.yaml`, gitignored.
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| Cables | Power and four network cables. Where each one goes is not known | Photo by the user, 2026-12-31 |
+| 🔴 `WPS/Reset` button | One button for both. Held for more than 10 seconds, it erases all settings, and the LKDS block may lose its connection to the dispatcher | Setup guide of the maker, for an older hardware version |
+
+## Sources
+
+| Source | Used for |
+| --- | --- |
+| Three photos of the controllers, one of them the whole cabinet of unit A, and two of the LKDS block (user, 2026-12-31, not in the repo) | Our units, our block |
+| Close photo of unit A and of the connectors of the LKDS block (user, 2026-12-31, not in the repo) | DB1 cable |
+| AS380S operation manual V2.0 (user's file, folder: `elevator_docs_path` in the secrets) | Terminals, lights, faults, resistance check |
+| Wittur iAStar AS380 manual `09b94d.pdf` (same folder) | Bus overview, behaviour with CAN unplugged |
+| AS380 manual V2.12, `1-18.pdf` (same folder) | Cable, branch length, terminators, F44 |
+| [AS380S manual V1.00, web copy](https://pdfcoffee.com/manual-step-as380s-pdf-free.html) | RS485 port. Same version as the user's paper manual |
+| AS380S manual V1.00, paper: photos of pages 11 to 14, 40 to 53, 64 and 65 (user, 2026-12-31, not in the repo) | JP numbers of V1.00, parameters, drive faults. Printed factory settings only, no notes by hand |
+| [AS380 manual V3.0](https://file.globalso.com/file_manage/1579/20240913/as380-series-elevator-integrated-controller-operation-manual-v3-0-2015-2-6-express-a5-r15000855.pdf) | Idle bus voltages |
+| `<elevator_files_path>\OBb` | LKDS MQTT, Modbus, CAN |
+| [LKDS lift block 7.2 manual, 2025-06](https://xn----8sba1acekfy8bv9f.xn--p1ai/LB7_re__06.2025_.pdf) | iAStar version uses RS232, pages 7 and 55 |
+| [Atomic CAN Base](https://docs.m5stack.com/en/atom/Atomic_CAN_Base), [UiFlow example](https://docs.m5stack.com/en/uiflow/blockly/atomic_base/can), [tutorial](https://docs.m5stack.com/ja/arduino/projects/atomic/atomic_can_base) | Pins, terminals, no terminator |
+| [SN65HVD230 datasheet](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf), [CA-IS3050G datasheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/CA-IS3050G.pdf) | Voltage limits |
+
+LKDS documents downloaded 2026-12-31 to `<elevator_files_path>\LKDS_site\pdf`: connection drawings `LB7_connect.pdf`, lift block manual `LB7_re.pdf`, `MQTT_LKDS_RU.pdf`, Modbus TCP adapter, firmware update, block upgrade, CAN. The programs in `<elevator_files_path>\OBb_Soft` were not run.

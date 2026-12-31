@@ -11,7 +11,8 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
 - `venv/`: ESPHome on Windows, gitignored. Fallback in WSL: `source /home/user/esphome-experiments/env.sh`. Don't use `/home/user/esphome`, it belongs to the HomeAssistant project.
 - `backups/`: originals before changes, gitignored.
 - `docs/ESPHome-tech.md`: inventory of boards and pins.
-- `docs/project/`: `Status.md`, decisions, validation results and the tracker of the whole project. Active.
+- `docs/project/`: `Status.md`, the project plan: decisions, open questions, validation results and the tracker. Active.
+- `docs/elevator-esp-can/`: ESP32 on the CAN bus of a STEP AS380S elevator, `my_proj/elevator-esp32-can.yaml`. Facts about the elevator are in `Elevator.md`. Discovery, listen only, not connected yet. To go back: disconnect it.
 - `docs/starter-kit/`: ESP32 parts, shopping list, wiring and pin protection. Reference.
 - `docs/ir_remotes/`: saved IR codes. Reference.
 - `docs/Inverter/`: EASUN / SMG-II inverter, older notes; the live config is in the HomeAssistant project.
@@ -29,7 +30,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
   - `<Topic>_Plan.md`: the design, reasons and decisions
   - `<Topic>_Implementation.md`: steps with a progress tracker
   - `<Topic>_Status.md`: short status, open items, reminders for the user
-- Stable facts go in one inventory, `docs/ESPHome-tech.md`, not in the plans. No live states, plans or to-do items there.
+- Stable facts go in one inventory, `docs/ESPHome-tech.md`, not in the plans. Elevator facts go in `docs/elevator-esp-can/Elevator.md` instead. No live states, plans or to-do items there.
 - Files link to each other with relative Markdown links. Don't repeat the same content in two files; if it can't be avoided, name both here and change them together.
 
 ### What a plan contains (practice)
@@ -42,6 +43,13 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
 7. Going live: requirements, files, steps, undo
 8. Tests: what was checked and how, and what was **not** tested
 9. Log of live checks and findings
+
+### Project plan
+- The project plan is `docs/project/Status.md`: decisions, open questions and the tracker of the whole project.
+- Check it at the start of each new feature, and whenever the user asks.
+- Compare "Review on" of each open question with the current date. Ask the due ones, and any that affect the current work. Leave the postponed ones alone.
+- Add new questions there with a suggestion, the date asked and a review date. To postpone one, change its review date.
+- When a question is answered, write the answer and date into its row, and move the result to the config, the inventory or the tracker.
 
 ### Workflow
 1. Read the topic's docs before any work on it. Don't rely on memory.
@@ -60,7 +68,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
 - If a new fact contradicts a doc, tell the user and give both sources before replacing it. If the user gave the new fact, just update it.
 - Look for a fact in this order: the inventory, the other docs and the code, manuals, the live system, the internet. Add what you find to the inventory.
 - At the end, tell the user which facts changed.
-- Never put secrets or private data in docs: passwords, tokens, keys, phone numbers, serial numbers, MAC or public IP addresses.
+- Never put secrets or private data in docs, see "Private data" below.
 
 ### Instructions for the user
 Whenever the user has to do something, give it in this order, as tables:
@@ -135,6 +143,17 @@ Numbered in the order they must be done: step, name, where, what to do.
 Tell me when it's done, and I'll compare the server with the repo.
 
 
+## Private data
+
+This repo is public. Anything private goes into `my_proj/secrets.yaml` (gitignored) and nowhere else in the repo: not in docs, configs, comments, file names or commit messages.
+
+- **What:** passwords, tokens, keys, Wi-Fi names, phone numbers, serial numbers and device IDs, MAC addresses, public IP addresses, and anything specific to a real network: local IP addresses of devices, servers and ports, router model. Also private folder paths, locations and names of people.
+- **How:** cut the value, save it as `<topic>_<what>` with a comment (source and date), and write only the key name in the doc. Configs use `!secret <key>`.
+- **When:** at once, when it appears in a photo, a capture, a log or a message. Don't wait for the commit, and don't repeat the value in replies.
+- **Photos and captures:** keep them out of the repo, or cover the private parts first.
+- **Allowed:** general values that identify nobody, such as `127.0.0.1`, netmasks, public DNS servers and factory defaults in examples.
+- If a private value is already committed, tell the user: removing it from the file doesn't remove it from the git history.
+
 ## Before committing
 
-- Scan the staged changes for credentials that aren't behind `!secret`.
+- Scan the staged changes for credentials that aren't behind `!secret`, and for private data: IP and MAC addresses, serial numbers, IDs. If something is found, move it to the secrets first.

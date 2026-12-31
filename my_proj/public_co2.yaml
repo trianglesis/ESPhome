@@ -80,10 +80,10 @@ wifi:
     ssid: "Датчик CO2 - co2.local"
     ap_timeout: 60s
     manual_ip:
-      static_ip: 192.168.4.4
-      gateway: 192.168.4.4
+      static_ip: !secret ap_static_ip_portable
+      gateway: !secret ap_static_ip_portable
       subnet: 255.255.255.0
-      dns1: 192.168.4.4
+      dns1: !secret ap_static_ip_portable
       dns2: 8.8.8.8
   # Do not fast connect when portable
   # fast_connect: true

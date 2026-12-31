@@ -1,0 +1,123 @@
+# Elevator CAN discovery device (PoC). LISTEN ONLY: it never transmits on the bus.
+# Board: M5Stack ATOM Lite (ESP32-PICO-D4) + M5Stack ATOMIC CANBus Base (CA-IS3050G, isolated)
+# Elevator: STEP AS380S
+# Plan, wiring and safety rules: docs/elevator-esp-can/Elevator_ESP_CAN_Plan.md
+
+substitutions:
+  name: elevator-esp32-can
+  friendly_name: Elevator CAN
+  # The bit rate of the AS380S is not in its manuals. Try one value at a time:
+  # 25KBPS, 50KBPS, 100KBPS, 125KBPS, 250KBPS, 500KBPS
+  # Right value: "CAN frames" grows. Wrong value: only "CAN bus errors" grows.
+  can_bit_rate: 125KBPS
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+logger:
+  # canbus logs each frame at DEBUG without its data; on_frame below logs it in one line
+  logs:
+    canbus: INFO
+
+api:
+  encryption:
+    key: !secret elevator_esp32_can_api_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Elevator CAN Fallback
+    password: !secret elevator_esp32_can_ap_password
+
+captive_portal:
+
+globals:
+  - id: frames_total
+    type: uint32_t
+    initial_value: "0"
+
+canbus:
+  - platform: esp32_can
+    id: elevator_can
+    tx_pin: GPIO22
+    rx_pin: GPIO19
+    can_id: 0x7FF # required by the schema, not used: nothing is sent
+    bit_rate: ${can_bit_rate}
+    # Do not change to NORMAL while connected to the elevator
+    mode: LISTENONLY
+    rx_queue_len: 64
+    on_frame:
+      # Mask 0 matches every ID. Standard and extended frames need separate triggers.
+      - can_id: 0
+        can_id_mask: 0
+        use_extended_id: false
+        then:
+          - lambda: |-
+              id(frames_total)++;
+              ESP_LOGI("frame", "%u STD %03X %s[%u] %s", (unsigned) millis(), (unsigned) can_id,
+                       remote_transmission_request ? "RTR " : "", (unsigned) x.size(), format_hex_pretty(x).c_str());
+      - can_id: 0
+        can_id_mask: 0
+        use_extended_id: true
+        then:
+          - lambda: |-
+              id(frames_total)++;
+              ESP_LOGI("frame", "%u EXT %08X %s[%u] %s", (unsigned) millis(), (unsigned) can_id,
+                       remote_transmission_request ? "RTR " : "", (unsigned) x.size(), format_hex_pretty(x).c_str());
+
+sensor:
+  - platform: template
+    name: CAN frames
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return id(frames_total);
+
+  - platform: template
+    name: CAN bus errors
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      auto count = id(elevator_can).get_status().bus_error_count;
+      if (count == esphome::canbus::CAN_STATUS_UNSET) return NAN;
+      return count;
+
+  # Frames lost here mean the log is incomplete
+  - platform: template
+    name: CAN frames missed
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      auto count = id(elevator_can).get_status().rx_missed_count;
+      if (count == esphome::canbus::CAN_STATUS_UNSET) return NAN;
+      return count;
+
+binary_sensor:
+  # Press it when you do something to the elevator, to find that moment in the log
+  - platform: gpio
+    name: Marker button
+    pin:
+      number: GPIO39
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - logger.log:
+          level: INFO
+          tag: frame
+          format: "===== MARKER ====="

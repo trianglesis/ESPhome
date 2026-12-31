@@ -57,6 +57,21 @@ Deprecated options in `esphome/easun` and `esphome/invertor_example`:
 - `command_throttle` (`modbus_controller`): removed in 2027.2.0, use `turnaround_time` of `modbus`
 - `register_count` (`easun` only): removed in 2027.3.0
 
+## Open questions
+
+For the user's review. A question is due when its review date has come; until then it is postponed.
+
+| # | Question | Suggestion | Asked | Review on | Answer |
+| --- | --- | --- | --- | --- | --- |
+| Q1 | `sendspin_short` has LRCLK on GPIO1 and BCLK on GPIO2, `seed-studio-xiao-s3` the other way round. Which one matches the wiring? | Check the board before flashing either | 2026-12-31 | 2027-01-03 | |
+| Q2 | `sendspin` sets quad PSRAM, `sendspin_short` and `seed-studio-xiao-s3` octal. Is `sendspin` for a different board? | If it is the same XIAO, octal for all three | 2026-12-31 | 2027-01-03 | |
+| Q3 | `public_co2_Seed`: is a WS2812 LED connected to GPIO8? | If not, remove the status light from the config | 2026-12-31 | 2027-01-03 | |
+| Q4 | Elevator: should the device only show the status, or also call the elevator? | Status first. Calls later, by a relay in parallel with a hall button, not by CAN frames | 2026-12-31 | 2026-12-31 | |
+| Q5 | Elevator: is the device in the captures (`elevator_net_device_ip` in the secrets) an LKDS lift block, and can its operator turn on MQTT for us? | Ask the operator: it may give the status without any wiring | 2026-12-31 | 2026-12-31 | Partly, photos 2026-12-31: an LKDS lift block 7.2 "iAStar" is installed, reads unit A and shows no fault on that link. It is behind a router, to be checked by cable at the next visit. Still open: is it that device, its firmware version, and MQTT |
+| Q6 | Elevator: do the owner and the maintenance company agree, and will their technician connect it? | Get this before anything is connected | 2026-12-31 | 2026-12-31 | |
+| Q7 | Elevator: which control board is in the cabinet, and what is printed at its CAN terminals? | A photo by the technician | 2026-12-31 | 2026-12-31 | Photo 2026-12-31: terminals match manual V2.0, CAN0 is JP1. [Details](../elevator-esp-can/Elevator.md#our-units) |
+| Q12 | Elevator: the photos show two controllers, A and B. Which elevators are they, and which one is the project for? | Start with unit A: its CAN terminals are confirmed, and the LKDS block reads it | 2026-12-31 | 2026-12-31 | Unit A, 2026-12-31. Unit B is in another room |
+
 ## Tracker
 
 | # | Item | Status |
@@ -72,3 +87,4 @@ Deprecated options in `esphome/easun` and `esphome/invertor_example`:
 | 7 | Fix 8 broken links in `docs` | Done 2026-12-31 |
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |
 | 9 | HomeAssistant project: renew the OTA credentials of `bedroom-co2` and `kitchen-co2`, best by moving them to OTA encryption | TODO, not urgent (user, 2026-12-31) |
+| 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | Discovery config written, not connected |
