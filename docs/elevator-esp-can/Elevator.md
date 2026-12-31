@@ -62,10 +62,11 @@ One wide photo by the user, 2026-12-31. The names are the labels in the cabinet.
 | `RZ1` | Top left | Green power resistor, probably for braking. 🔴 Can be hot and under high voltage |
 | `UR1` | Top middle | Bridge rectifier |
 | `OCB1`, `OCB2` | Left | Circuit breakers |
-| `SM-11-A` | Left | Relay board, three large relays and a small one |
-| `KMB2`, `KMZ` | Left, below | Contactors |
+| `SM-11-A` | Left | Relay board, three large relays and a small one. The AS380 manual V2.12 names an `SM-11-A` board as needed for opening the doors early and for re-levelling at the floor |
+| `KMB2`, `KMZ` | Left, below | Contactors. `KMB1` and `KMB2` are the brake contactors in V2.0 (fault 38). `KMZ` is not in the manuals |
 | No label visible | Left, below the contactors | Power supply in a metal mesh case. Voltage not readable |
-| `KAP`, `KAY`, `KMY` | Bottom right | Relay with an orange light, relay or small contactor, contactor |
+| `KAP` | Bottom right | Relay with an orange light. In V2.0, 9.3.2, `KAP` is the phase sequence relay, and its **green** light means the phases are right. The photo shows orange |
+| `KAY`, `KMY` | Bottom right | Relay or small contactor, contactor. `KMY` is probably the main contactor between drive and motor: V2.0 lists it next to the brake contactor `KMB` in its checks. `KAY` is not in the manuals |
 | No label visible | Bottom left | Black power adapter with a green light and red and black wires. Added later by its look. The router has the same wire colours, so it may feed the router |
 
 ### Which manual fits
@@ -115,11 +116,15 @@ V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding 
 | F35 | Fire mode. Bit 3: input X15 is 0 = fire return, 1 = fireman switch | V1.00, page 41 |
 | Interference | The drive can disturb CAN at low speed. The maker's remedy is the PWM mode, F247 with F245 = 2 in V1.00. For the technician only | V1.00, page 49; also in V2.0, chapter 6 |
 | Bus wires | 24 V red (TXV+), GND yellow (TXV-), CANH green (TXA+), CANL blue (TXA-) | V2.0, chapter 5 |
-| Terminators | 120 Ω at each end, 60 Ω measured between TXA+ and TXA- | V2.0, 9.5.3 |
+| ⚠️ Colours are not proof | For unshielded cable the older manual recommends **yellow** for TXA+ and **green** for TXA-, so there green is CANL. Go by the terminal number, and check with a measurement | AS380 V2.12, 4.3.1 |
+| Terminators | 120 Ω at each end, 60 Ω measured between TXA+ and TXA-. The same for the parallel bus. This chapter calls CAN0 "CAN1" and CAN1 "CAN2" | V2.0, 9.5.3 |
+| 24 V supply | 24.0 V ± 0.3 V DC | V2.0, 9.3.2 |
 | Idle voltage to TXV- | TXA+ 2.6 V, TXA- 2.4 V | AS380 V3.0, table 9.1 |
 | Cable | Bus up to 500 m, branches up to 3 m, twisted pair | AS380 V2.12, 4.3.2 |
 | Boards on CAN0 | SM.02/H car top, SM.02/G car panel, SM-04 hall and car displays. SM-04 address: 0 in the car, from 1 at the lowest floor | V2.0, chapters 5 and 9 |
-| Light D50 | CAN0, flashes with traffic | V2.0, table 8.1 |
+| Lights `CAN0` (D50), `CAN1` (D51), `485` (D52) | Flash with traffic, off without. CAN0: car and hall. CAN1: parallel or group. 485: community monitoring | V2.0, table 8.1 |
+| Light `STATE` (D58) | Quick flash: normal. Medium: self-learning. Slow: elevator fault | V2.0, table 8.1 |
+| Light `POWER` (D53) | On: the board has its 3.3 V | V2.0, table 8.1 |
 | Fault 08 | CAN communication | V2.0, chapter 7 |
 | Drive faults 76 to 88 | 76 output torque too high, 77 speed deviation, 78 bus over-voltage, 79 bus under-voltage, 80 open phase at the output, 81 motor overcurrent at low speed, 82 encoder, 83 current at stop, 84 speed reversed while running, 85 speed at stop, 86 motor phase order, 87 overspeed in the same direction, 88 overspeed in the reverse direction | V1.00, pages 64 and 65 (photos by the user, 2026-12-31). The same in V2.0, chapter 7.2, which has the full list up to 120 |
 
@@ -138,7 +143,23 @@ V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding 
 | `XP5`, its own CAN | In use, 4 wires. 1 `CAN-P` (9 to 24 V), 2 `CAN-L`, 3 `CAN-H`, 4 `CAN-G` | Photo, manual p. 17 |
 | `XP4` 1 and 3 | Bridged: this connects its battery | Photo, manual p. 17 |
 
-🔴 Don't unplug it, restart it, or press its buttons, `Default` included: that one resets the network settings when held (manual p. 13).
+🔴 Don't unplug it, restart it, or press its buttons (LKDS manual, rev. 35, p. 13 and 14):
+
+| Part | What happens |
+| --- | --- |
+| `Default` | Up to 3 s: restarts Wi-Fi. More than 3 s: erases the Wi-Fi and Ethernet settings. More than 10 s: switches to the bootloader |
+| `Вкл. лифт` | Switches the elevator's contactor, when a service key is plugged in |
+| `Mini USB` | With a computer connected, the block stops working with the devices on its CAN bus, the intercom for example |
+
+What its lights say, without touching it (LKDS manual, rev. 35, table 3):
+
+| Light | Meaning |
+| --- | --- |
+| `РАБОТА` | Steady green: mains power. Blinking: it runs on its battery |
+| `ОТКАЗ` | Steady red: no link to the elevator controller. Series of flashes: the block has switched the elevator off, the number gives the reason |
+| `СБРОС` | Flickering: battery bad or missing. Steady: battery empty, no mains |
+| `Wi-Fi` | Off: Wi-Fi is switched off. Blinking all the time: Wi-Fi is not configured |
+| `КАБИНА`, `ПРИЯМОК` | Off: no link to that intercom. Flickering: its battery is bad or missing |
 
 General facts, from the saved LKDS documents unless a row says otherwise:
 

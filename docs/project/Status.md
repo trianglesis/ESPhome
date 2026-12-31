@@ -75,6 +75,8 @@ For the user's review. A question is due when its review date has come; until th
 | Q10 | Water meters: which bus master: the simple converter (up to 3 modules, no short circuit protection) or a bought one for a whole line? | The simple converter for the bench test | 2026-12-31 | 2027-01-03 | |
 | Q11 | Water meters: update ESPHome to 2026.12? `esphome-mbus` needs it, the project has 2026.11.2 | Yes, but in a separate environment, so that the other configs keep working | 2026-12-31 | 2027-01-03 | |
 | Q12 | Elevator: the photos show two controllers, A and B. Which elevators are they, and which one is the project for? | Start with unit A: its CAN terminals are confirmed, and the LKDS block reads it | 2026-12-31 | 2026-12-31 | Unit A, 2026-12-31. Unit B is in another room |
+| Q13 | Which FNIRSI is it, `2C53T` or `2C23T`? | Read the label. Both are enough for the elevator | 2026-12-31 | 2027-01-03 | |
+| Q14 | Elevator: may the config get `reboot_timeout: 0s` for `api` and `wifi`? Without Home Assistant the device now restarts every 15 minutes, which cuts a capture | Yes | 2026-12-31 | 2027-01-03 | |
 
 ## Tracker
 
@@ -91,5 +93,5 @@ For the user's review. A question is due when its review date has come; until th
 | 7 | Fix 8 broken links in `docs` | Done 2026-12-31 |
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |
 | 9 | HomeAssistant project: renew the OTA credentials of `bedroom-co2` and `kitchen-co2`, best by moving them to OTA encryption | TODO, not urgent (user, 2026-12-31) |
-| 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | Discovery config written, not connected |
+| 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | Discovery config written, not connected. Facts rechecked 2026-12-31, [gaps](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#gaps) and [next visit](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#next-visit) written |
 | 11 | Water meters, see the [plan](../water-meters/Water-Meters_Plan.md) | Facts collected 2026-12-31, open questions Q8 to Q11 |

@@ -40,6 +40,31 @@ Source: the linked config, read on 2026-12-31, unless a row says otherwise. The 
 | CAN bus pins, highest rating | CA-IS3050G: -40 to 40 V. SN65HVD230: -4 to 16 V | Datasheets, 2026-12-31 |
 | ESP32, S2, S3, C3 | In listen-only CAN mode the chip can still disturb the bus on errors. ESP-IDF has a fix, on by default (`TWAI_ERRATA_FIX_LISTEN_ONLY_DOM`). The C6 is not on that list | ESP-IDF 5.5, `Kconfig.twai` |
 
+## Measuring tools
+
+FNIRSI handheld with oscilloscope, multimeter and signal generator (user, 2026-12-31). The user named both models, `2C53T` and `2C23T`. Which one it is: see the [open questions](project/Status.md#open-questions).
+
+| | 2C53T | 2C23T |
+| --- | --- | --- |
+| Oscilloscope | 2 channels, 50 MHz, 250 MS/s | 2 channels, 10 MHz, 50 MS/s |
+| Points per capture | 1 000 | 32 000 (`32kb`) |
+| Time base | 10 ns to 20 s | 50 ns to 10 s |
+| Trigger | Auto, Normal, Single. Rising or falling edge | The same |
+| Cursors | Yes | Mentioned in the manual, but a [comparison](https://www.onesdr.com/fnirsi-2c23t-vs-2c53t) says no |
+| Highest input, oscilloscope | 80 V at 1X, more only at 10X. 400 V at the socket | The same |
+| Multimeter, DC volts | From 1.9999 V, ±(0.5 % + 3) | From 9.999 V, ±(0.5 % + 3) |
+| Multimeter, resistance | From 199.99 Ω. ±(0.5 % + 3) or ±(2 % + 3), the table is not clear for the lowest range | From 999.9 Ω, ±(0.5 % + 3) |
+| Saves | Screenshots (BMP), read over USB. No raw data export in the manual | Screenshots |
+| CAN or serial decoding | Not in the manual | Not in the manual |
+
+Sources: maker's manuals of the [2C53T](https://cdn.shopify.com/s/files/1/0694/8310/2426/files/2C53T_User_Manual_4_Languages.pdf) and the [2C23T](https://static.chipdip.ru/lib/419/DOC037419066.pdf), read 2026-12-31.
+
+- 🔴 **No CAT rating** in either manual. So not for mains, 110 V control circuits, motors or drives, although the manual shows a mains measurement.
+- 🔴 Both oscilloscope grounds are connected inside. Both clips go to the same point, or something burns.
+- 🔴 Don't measure while it charges or is connected to a computer: the manual forbids power from the USB of the tested device, as it joins the grounds.
+- 1X loads the signal with 100 to 300 pF, 10X with 10 to 30 pF. Use 10X on a bus, and set 10X on the probe **and** the screen.
+- The automatic multimeter mode doesn't work below 0.7 V ([Elektor](https://www.elektormagazine.com/review/fnirsi-2c23t-oscilloscope-multimeter-generator), 2C23T). Choose DC volts or ohms by hand.
+
 ## Other devices
 
 - STEP AS380S elevator and LKDS lift block: [facts](elevator-esp-can/Elevator.md)
