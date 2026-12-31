@@ -93,7 +93,7 @@ optional arguments:
 
 ## Use local env to install EPSHome to some board:
 
-- [Other example making ESP for SolarInverter](../inverter.md)
+- [Other example making ESP for SolarInverter](Inverter/inverter.md)
 
 # USB on WSL
 

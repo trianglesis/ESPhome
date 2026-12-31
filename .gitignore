@@ -14,3 +14,6 @@ my_proj/.device-builder.json
 
 # Credentials taken out of configs, for review. Never commit.
 secrets_WARNING.yaml
+
+# Local copies of originals before changes
+/backups/

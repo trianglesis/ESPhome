@@ -108,7 +108,7 @@ Use this YAML to test the display and check pinout.
 It's not ready to show real symbols or numbers, it's just a demo.
 
 
-[YAML For ESPHome test](esp32-c6-2_7seg_display.yaml)
+[YAML For ESPHome test](../../../my_proj/esp32-c6-2_7seg_display.yaml)
 
 - Use switches to test all options.
 

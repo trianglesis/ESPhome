@@ -120,4 +120,4 @@ esphome:
 
 2. Local external components
 
-See: [my_proj/my_components/README.md](../../my_proj/my_components/README.md)
+See: [External components](https://esphome.io/components/external_components.html), the example of local components

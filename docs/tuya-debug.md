@@ -34,7 +34,7 @@ Isolate USB UART OR power ESP32 from external source AND montor if via WEB!
 
 Disoldered native beken chip and replaced it by ESP32 C6
 
-[ESP based](my_proj\tuya_led_esp.yaml)
+[ESP based](../my_proj/tuya_led_esp.yaml)
 
 ## Datapoints
 

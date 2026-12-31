@@ -33,7 +33,7 @@ Issues:
 
 
 - YAML
-[dummy yaml](../../my_proj/eightree_dummy.yaml)
+[dummy yaml](../../my_proj/examples_dummy/eightree_dummy.yaml)
 
 
 Run:
@@ -90,7 +90,7 @@ Compiling .pioenvs/eightreetst/lib52a/libsodium/crypto_core/salsa/ref/core_salsa
 # Fixes and workarounds:
 
 
-- [Other yaml](../../my_proj/eightree_dummy_custom.yaml)
+- [Other yaml](../../my_proj/examples_dummy/eightree_dummy_custom.yaml)
 
 
 Using hint from: https://github.com/libretiny-eu/libretiny/issues/44#issuecomment-1850732308
