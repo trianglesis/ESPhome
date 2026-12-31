@@ -16,6 +16,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
 - `docs/starter-kit/`: ESP32 parts, shopping list, wiring and pin protection. Reference.
 - `docs/ir_remotes/`: saved IR codes. Reference.
 - `docs/Inverter/`: EASUN / SMG-II inverter, older notes; the live config is in the HomeAssistant project.
+- `docs/water-meters/`: wired M-Bus modules on water meters. Everything about this topic goes here: facts in `Water-Meters_Facts.md`, design and tracker in `Water-Meters_Plan.md`. Facts collected, nothing built. Never add the location, users, meter numbers or real readings. Notes about the existing reader and its dump, and the script for the dump, are in `private/` there (gitignored); other docs name them only by link or file name.
 - `docs/displays/`: 5631AS 7-segment display. Demo, doesn't show all three digits yet.
 - `docs/eightree_tuya_smart_socket_metering/`: flashing the Eightree ET20 plug. Attempt, notes only.
 - `docs/sound/`, `docs/hints/`, `docs/pinscan/`: links and hints.
@@ -30,7 +31,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
   - `<Topic>_Plan.md`: the design, reasons and decisions
   - `<Topic>_Implementation.md`: steps with a progress tracker
   - `<Topic>_Status.md`: short status, open items, reminders for the user
-- Stable facts go in one inventory, `docs/ESPHome-tech.md`, not in the plans. Elevator facts go in `docs/elevator-esp-can/Elevator.md` instead. No live states, plans or to-do items there.
+- Stable facts go in one inventory, `docs/ESPHome-tech.md`, not in the plans. Elevator facts go in `docs/elevator-esp-can/Elevator.md` instead, water meter facts in `docs/water-meters/Water-Meters_Facts.md`. No live states, plans or to-do items there.
 - Files link to each other with relative Markdown links. Don't repeat the same content in two files; if it can't be avoided, name both here and change them together.
 
 ### What a plan contains (practice)
@@ -152,6 +153,7 @@ This repo is public. Anything private goes into `my_proj/secrets.yaml` (gitignor
 - **When:** at once, when it appears in a photo, a capture, a log or a message. Don't wait for the commit, and don't repeat the value in replies.
 - **Photos and captures:** keep them out of the repo, or cover the private parts first.
 - **Allowed:** general values that identify nobody, such as `127.0.0.1`, netmasks, public DNS servers and factory defaults in examples.
+- **Exception:** the water meters. Their private data is never committed and doesn't go in the secrets either. Notes about the existing reader and its dump are in `docs/water-meters/private/` (gitignored); other docs refer to them only by link or file name.
 - If a private value is already committed, tell the user: removing it from the file doesn't remove it from the git history.
 
 ## Before committing

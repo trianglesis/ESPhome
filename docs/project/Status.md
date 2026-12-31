@@ -70,6 +70,10 @@ For the user's review. A question is due when its review date has come; until th
 | Q5 | Elevator: is the device in the captures (`elevator_net_device_ip` in the secrets) an LKDS lift block, and can its operator turn on MQTT for us? | Ask the operator: it may give the status without any wiring | 2026-12-31 | 2026-12-31 | Partly, photos 2026-12-31: an LKDS lift block 7.2 "iAStar" is installed, reads unit A and shows no fault on that link. It is behind a router, to be checked by cable at the next visit. Still open: is it that device, its firmware version, and MQTT |
 | Q6 | Elevator: do the owner and the maintenance company agree, and will their technician connect it? | Get this before anything is connected | 2026-12-31 | 2026-12-31 | |
 | Q7 | Elevator: which control board is in the cabinet, and what is printed at its CAN terminals? | A photo by the technician | 2026-12-31 | 2026-12-31 | Photo 2026-12-31: terminals match manual V2.0, CAN0 is JP1. [Details](../elevator-esp-can/Elevator.md#our-units) |
+| Q8 | Water meters: what should the new device do: read one meter, read a whole line next to the existing reader, or replace that reader? | Start with one module on the bench, it answers the rest | 2026-12-31 | 2027-01-03 | |
+| Q9 | Water meters: is there a spare APT-MBUS-NA-1 C for tests, not connected to the existing bus? Two masters on one bus disturb each other | Yes, use a spare one. Don't connect to the live bus | 2026-12-31 | 2027-01-03 | |
+| Q10 | Water meters: which bus master: the simple converter (up to 3 modules, no short circuit protection) or a bought one for a whole line? | The simple converter for the bench test | 2026-12-31 | 2027-01-03 | |
+| Q11 | Water meters: update ESPHome to 2026.12? `esphome-mbus` needs it, the project has 2026.11.2 | Yes, but in a separate environment, so that the other configs keep working | 2026-12-31 | 2027-01-03 | |
 | Q12 | Elevator: the photos show two controllers, A and B. Which elevators are they, and which one is the project for? | Start with unit A: its CAN terminals are confirmed, and the LKDS block reads it | 2026-12-31 | 2026-12-31 | Unit A, 2026-12-31. Unit B is in another room |
 
 ## Tracker
@@ -88,3 +92,4 @@ For the user's review. A question is due when its review date has come; until th
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |
 | 9 | HomeAssistant project: renew the OTA credentials of `bedroom-co2` and `kitchen-co2`, best by moving them to OTA encryption | TODO, not urgent (user, 2026-12-31) |
 | 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | Discovery config written, not connected |
+| 11 | Water meters, see the [plan](../water-meters/Water-Meters_Plan.md) | Facts collected 2026-12-31, open questions Q8 to Q11 |

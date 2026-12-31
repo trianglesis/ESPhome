@@ -17,3 +17,6 @@ secrets_WARNING.yaml
 
 # Local copies of originals before changes
 /backups/
+
+# Water meters: notes from the private dump. Never commit.
+/docs/water-meters/private/

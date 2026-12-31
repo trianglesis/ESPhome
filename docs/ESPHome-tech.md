@@ -43,6 +43,7 @@ Source: the linked config, read on 2026-12-31, unless a row says otherwise. The 
 ## Other devices
 
 - STEP AS380S elevator and LKDS lift block: [facts](elevator-esp-can/Elevator.md)
+- Wired M-Bus modules of water meters: [facts](water-meters/Water-Meters_Facts.md)
 
 ## To confirm
 

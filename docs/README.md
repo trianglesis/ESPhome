@@ -41,6 +41,7 @@ Working examples:
 Doc:
 
 - [ESP32 starter kit](starter-kit/README.md)
+- [Water meters, wired M-Bus](water-meters/Water-Meters_Plan.md)
 - [Elevator CAN discovery](elevator-esp-can/Elevator_ESP_CAN_Plan.md)
 - [ESPHome at WSL](esphome_from_wsl.md)
 - [EASUN solar inverter with ESPHome ESP32 to HomeAssistant](Inverter/inverter.md)
