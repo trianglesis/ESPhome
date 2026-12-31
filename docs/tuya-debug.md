@@ -78,7 +78,7 @@ Disoldered native beken chip and replaced it by ESP32 C6
 [19:15:17.673][D][debug:260]:   Revision: 2
 [19:15:17.673][D][debug:260]:   CPU Frequency: 160 MHz
 [19:15:17.673][D][debug:260]:   ESP-IDF Version: v5.5.5
-[19:15:17.673][D][debug:260]:   EFuse MAC: E8:F6:0A:FD:2F:B0
+[19:15:17.673][D][debug:260]:   EFuse MAC: <removed>
 [19:15:17.673][D][debug:260]:   Reset Reason: USB peripheral
 [19:15:17.673][D][debug:260]:   Wakeup Cause: undefined
 [19:15:17.673][D][debug:280]:   Framework: ESP-IDF
