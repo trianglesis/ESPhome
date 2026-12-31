@@ -28,8 +28,7 @@ Removed on 2026-12-31; they remain in the git history (`eecf0af`).
 
 | Config | Result |
 | --- | --- |
-| `public_co2` | Fixed 2026-12-31, compiles |
-| `public_co2_Seed`, `sendspin_short` | Fixed 2026-12-31, valid. Test compile was still running at the time of writing |
+| `public_co2`, `public_co2_Seed`, `sendspin_short` | Fixed 2026-12-31, all three compile |
 | `examples_dummy/esp_sendspin_example_2` | **Fails**, also before its password was moved |
 | The rest of `my_proj/` and `my_proj/esphome/` | Valid |
 
@@ -55,8 +54,8 @@ Deprecated options in `esphome/easun` and `esphome/invertor_example`:
 | 2a | Remove the copies that are still the same as in HA | Done 2026-12-31 |
 | 2b | Move credentials from configs to `!secret` | Done 2026-12-31. The user reviews the values in the gitignored `my_proj/secrets_WARNING.yaml` |
 | 3 | Remove exact duplicates (`examples_dummy/led-1` to `-3`, `athom-sw03`, `constructions/co2_sensors/bedroom_co2` and others) | To do |
-| 4 | Fix `public_co2`, `public_co2_Seed` | Fixed. Compile of `public_co2_Seed` to confirm, not tested on a board |
-| 5 | Fix `sendspin_short` | Fixed. Compile to confirm, not tested on a board |
+| 4 | Fix `public_co2`, `public_co2_Seed` | Fixed, both compile. Not tested on a board |
+| 5 | Fix `sendspin_short` | Fixed, compiles. Not tested on a board |
 | 6 | Move configs here from an OTA password to OTA encryption | To do |
 | 7 | Fix 8 broken links in `docs` | To do |
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |

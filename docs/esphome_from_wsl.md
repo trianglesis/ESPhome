@@ -10,7 +10,7 @@ source /home/user/esphome-experiments/env.sh
 esphome config /mnt/d/Projects/GH/ESPhome/my_proj/lift.yaml
 ```
 
-`env.sh` activates `venv` and keeps ESP-IDF (`idf`), PlatformIO (`platformio`) and builds (`data`) in that folder. Configs are read from `my_proj`, with its `secrets.yaml`; nothing is copied.
+`env.sh` activates `venv` and keeps ESP-IDF (`idf`), PlatformIO (`platformio`) and builds (`data`) in that folder. It leaves the Windows programs out of `PATH`, because builds picked up parts of Git for Windows. `bin/` has `patch`, unpacked from the Oracle Linux package: the Opus library of sendspin needs it. Configs are read from `my_proj`, with its `secrets.yaml`; nothing is copied.
 
 To update ESPHome: `/home/user/esphome-experiments/uv/bin/uv pip install --python /home/user/esphome-experiments/venv/bin/python esphome==<version>`
 
