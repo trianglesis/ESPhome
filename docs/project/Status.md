@@ -28,12 +28,18 @@ Removed on 2026-12-31; they remain in the git history (`eecf0af`).
 
 | Config | Result |
 | --- | --- |
-| `public_co2`, `public_co2_Seed` | **Fail:** the `i2c` override from PR 8283 doesn't load with this ESPHome |
-| `sendspin_short` | **Fails:** `fixed_delay` is no longer an option of `media_source.sendspin` |
+| `public_co2` | Fixed 2026-12-31, compiles |
+| `public_co2_Seed`, `sendspin_short` | Fixed 2026-12-31, valid. Test compile was still running at the time of writing |
 | `examples_dummy/esp_sendspin_example_2` | **Fails**, also before its password was moved |
 | The rest of `my_proj/` and `my_proj/esphome/` | Valid |
 
 `constructions/` was not validated, `examples_dummy/` only in part.
+
+What was wrong with those three: they replaced ESPHome components with old pull request code (`i2c` from PR 8283, `sendspin` and `mdns` from PR 12284), which doesn't work with ESPHome 2026.11.2. The built-in components do the job now. `public_co2_Seed` also had the wrong board: `D4` and `D5` exist only with `seeed_xiao_esp32c6`, which has 4 MB flash.
+
+Open on `public_co2_Seed`: its status light is on GPIO8, the RGB LED of the DevKit. The XIAO's own LED is a plain one on GPIO15.
+
+Deprecated in `public_co2*`: `rgb_order` (`esp32_rmt_led_strip`), removed in 2027.3.0, use `channel_colors: GRB`.
 
 Deprecated options in `esphome/easun` and `esphome/invertor_example`:
 
@@ -49,8 +55,8 @@ Deprecated options in `esphome/easun` and `esphome/invertor_example`:
 | 2a | Remove the copies that are still the same as in HA | Done 2026-12-31 |
 | 2b | Move credentials from configs to `!secret` | Done 2026-12-31. The user reviews the values in the gitignored `my_proj/secrets_WARNING.yaml` |
 | 3 | Remove exact duplicates (`examples_dummy/led-1` to `-3`, `athom-sw03`, `constructions/co2_sensors/bedroom_co2` and others) | To do |
-| 4 | Fix `public_co2`, `public_co2_Seed`: try without the PR override | To do |
-| 5 | Fix `sendspin_short` | To do |
+| 4 | Fix `public_co2`, `public_co2_Seed` | Fixed. Compile of `public_co2_Seed` to confirm, not tested on a board |
+| 5 | Fix `sendspin_short` | Fixed. Compile to confirm, not tested on a board |
 | 6 | Move configs here from an OTA password to OTA encryption | To do |
 | 7 | Fix 8 broken links in `docs` | To do |
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |

@@ -7,7 +7,6 @@ esphome:
   friendly_name: "Storage Sendspin_short"
 
 esp32:
-  board: esp32
   variant: esp32s3
   cpu_frequency: 240MHz
   flash_size: 8MB
@@ -57,15 +56,6 @@ wifi:
   fast_connect: true
 
 captive_portal:
-
-external_components:
-  # PR 12284 - SendSpin & MDNS
-  - source:
-      type: git
-      url: https://github.com/esphome/esphome
-      ref: pull/12284/head
-    components: [mdns, sendspin]
-    refresh: 1d
 
 i2s_audio:
   - id: i2s_output
