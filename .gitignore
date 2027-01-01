@@ -24,3 +24,7 @@ secrets_WARNING.yaml
 # Docs: document-specific private values. Never commit the values; only README.md is tracked.
 /docs/private/*
 !/docs/private/README.md
+
+# Software: installers, firmware and tools kept locally. Never commit the files; only README.md is tracked.
+/software/*
+!/software/README.md

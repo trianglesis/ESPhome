@@ -38,6 +38,7 @@ These rules apply to any automated agent working in this repo, in addition to ev
   - `my_components/`: local external components, empty for now.
 - `venv/`: ESPHome on Windows, gitignored. Fallback in WSL: `source /home/user/esphome-experiments/env.sh`. Don't use `/home/user/esphome`, it belongs to the HomeAssistant project.
 - `backups/`: originals before changes, gitignored.
+- `software/`: local installers, firmware and tools, gitignored. Only `software/README.md` is tracked; keep it updated when files are added.
 - `docs/ESPHome-tech.md`: inventory of boards and pins.
 - `docs/project/`: `Status.md`, the project plan: decisions, open questions, validation results and the tracker. Active.
 - `docs/elevator-esp-can/`: STEP AS380S elevator. Main goal: take it out of service on generator power. The hub and the facts are in `Elevator.md`; it links each route doc, ranked by priority: route 1 `ESP32_Lock.md` (an ESP closes a dry contact on the `X16` backup-power input, `my_proj/elevator-lock.yaml`, logic in `elevator-lock-logic.yaml`, tested not flashed; also listens on CAN, `my_proj/elevator-esp32-can.yaml`); route 2 `Relay_Lock.md` (the transfer-switch contact wired to `X16` directly, no ESP); route 3 `LKDS_Lock.md` (block/unblock through the installed LKDS block over a Modbus adapter, adapter to buy). Shared design, decisions and tracker in `Elevator_Plan.md`; LKDS MQTT in `LKDS_MQTT.md`, LKDS software in `software.md`. Nothing is connected yet. To go back: disconnect it.
