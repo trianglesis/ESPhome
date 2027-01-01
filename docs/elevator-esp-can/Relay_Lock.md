@@ -4,7 +4,7 @@
 
 The simplest way to reach the [main goal](Elevator_Plan.md#goal): the transfer switch's own "on generator" contact closes the controller's **backup-power input `X16`** through an isolated relay, with **no ESP**. The elevator returns to the base floor and stays out of service while the contact is closed, and works normally again when it opens.
 
-It uses the **same input and parameters** as [route 1](ESP32_Lock.md#out-of-service-on-generator-power) (`X16` = JP9 05, `F124`=2, `F163`=0), so the two can share the wiring or run in parallel. Facts: [Elevator.md](Elevator.md#backup-power-and-locking). Shared safety, visit and measurement: [Elevator_Plan.md](Elevator_Plan.md).
+It uses the **same input and parameters** as [route 1](ESP32_Lock.md#out-of-service-on-generator-power) (`X16` = JP9 05, `F124`=2, `F163`=0), so the two can share the wiring or run in parallel. Facts: [Elevator.md](Elevator.md#backup-power-and-locking). Roadmap and safety: [Elevator_Plan.md](Elevator_Plan.md).
 
 ## How it works
 
@@ -32,7 +32,7 @@ Both use the same `X16` input and parameters, so the wiring can be changed later
 | --- | --- |
 | Transfer-switch contact | A free "on generator" dry contact at the transfer switch (gap 25). 🔴 Confirm it closes on generator, not on grid |
 | Relay | Isolated, normally open, no voltage from us on `X16` |
-| `X16` free | JP9 05 must be free — the [photo](ESP32_Lock.md#where-the-esp-connects-unit-a) shows JP9 densely wired, so confirm at the visit |
+| `X16` free | JP9 05 has no wire on the photo, the technician confirms. The second wire goes to the [input common](Elevator.md#input-common) side (gap 36) |
 | Parameters | `F124`=2 (building backup power), `F163`=0 (stop at base). Set by the technician |
 | Bypass | A labelled bypass switch, so the function can be switched off without touching the transfer switch |
 

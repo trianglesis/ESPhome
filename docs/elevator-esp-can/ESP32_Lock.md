@@ -2,7 +2,7 @@
 
 **Status 2027-01-01: the main route. Firmware written and logic tested, not flashed. Nothing is connected to the elevator yet.**
 
-The primary way to reach the [main goal](Elevator_Plan.md#goal): an ESP32 takes the elevator out of service on generator power by closing a dry contact on the controller's **backup-power input `X16`**, and it also **listens** on CAN0 to show the floor and doors. Ranked [route 1](Elevator_Plan.md#routes-and-priority). The direct-contact version without the ESP is [route 2](Relay_Lock.md); the LKDS route is [route 3](LKDS_Lock.md). Facts: [Elevator.md](Elevator.md#backup-power-and-locking). Shared safety, visit and measurement: [Elevator_Plan.md](Elevator_Plan.md).
+The primary way to reach the [main goal](Elevator_Plan.md#goal): an ESP32 takes the elevator out of service on generator power by closing a dry contact on the controller's **backup-power input `X16`**, and it also **listens** on CAN0 to show the floor and doors. Ranked [route 1](Elevator_Plan.md#routes-and-priority). The direct-contact version without the ESP is [route 2](Relay_Lock.md); the LKDS route is [route 3](LKDS_Lock.md). Facts: [Elevator.md](Elevator.md#backup-power-and-locking). Roadmap and safety: [Elevator_Plan.md](Elevator_Plan.md). Gate before the installation: [step 5](Step5_Ready.md).
 
 Configs: lock device [elevator-lock.yaml](../../my_proj/elevator-lock.yaml); listen/discovery device [elevator-esp32-can.yaml](../../my_proj/elevator-esp32-can.yaml).
 
@@ -48,22 +48,22 @@ A close photo of unit A (2027-01-01) with the points marked — 1 JP1 (listen), 
 [![Unit A board with the connection points marked](unit-a-controller-marked.jpg)](wiring_preview.html)
 
 > [!WARNING]
-> On the photo **JP9 is densely wired** (tags JP9.1–JP9.11), so pin 05 (`X16`) may already be in use — likely for emergency levelling (`F124`=0 is the factory default). Confirm `X16` is free at the visit; if it is taken, use the elevator-locking input instead. JP1 (CAN0) has room to add our listen wires beside the existing ones.
+> Photo read again 2027-01-01: **JP9 05 (`X16`) has no wire**, so it looks free. The technician confirms it in [step 3](Step3_Measure.md). If it is taken after all, use the elevator-locking input. JP1 (CAN0) has wires in 01 to 03, ours are added beside them.
 
 | Job | Terminal | Signal | Confirmed | Notes |
 | --- | --- | --- | --- | --- |
 | Listen | JP1 01 | `GND` | ✅ unit A | Ground reference for the CAN transceiver |
 | Listen | JP1 02 | `CANH0` | ✅ | Car and hall traffic |
 | Listen | JP1 03 | `CANL0` | ✅ | |
-| Control (lock) | JP9 05 | `X16` backup-power input | 📝 check it is free | The relay dry contact closes here |
-| Control return | `X16` common / `0V` | per `F26` (NO or NC) | 📝 | The other side of the dry contact |
+| Control (lock) | JP9 05 | `X16` backup-power input | ⏳ empty on the photo | The relay dry contact closes here |
+| Control return | JP10 `08` (0 V) or `06` (24 V) | [input common](Elevator.md#input-common) | 📝 gap 36 | The other side of the dry contact. It is the elevator's own voltage, so the relay contact must be isolated from the ESP |
 | Power | — | 5 V USB, generator-fed | 📝 | 🔴 Never the elevator's 24 V |
 
 Terminals to check at the visit, because one may serve instead of or beside `X16`:
 
 - **Is `X16` (JP9 05) free?** If it is already used for emergency levelling, use the **elevator-locking input** instead: a key-switch contact on a hall-display board, or a redefinable input set to function 7. See [ways to do it](#ways-to-do-it).
 - **Transfer-switch contact:** a free "on generator" dry contact, for [route 2](Relay_Lock.md) or as the real source of the signal (gap 25).
-- **A `0V` / `GND` return** for the relay contact, matching `F26`.
+- **The return terminal** for the relay contact: JP10 `08` or `06`, see [input common](Elevator.md#input-common). `F26` only sets normally open or closed.
 
 🔴 Never the relay on JP4 or JP5 (110 V safety circuit, high voltage) — see [safety rules](Elevator_Plan.md#safety-rules). Connection diagrams for all three routes: [Elevator_Plan.md](Elevator_Plan.md#connection-diagrams).
 
@@ -141,13 +141,13 @@ Suggestion: way 1, and way 2 if the technician finds `X16` in use.
 
 The lock does not need CAN. Listening on CAN0 is a second, independent job of the ESP: it shows the floor and the doors in Home Assistant and, later, confirms the elevator obeyed. It can wait. The data-source options (MQTT vs CAN vs RS485) are compared in [Ways to get the data](Elevator_Plan.md#ways-to-get-the-data).
 
-Config: [elevator-esp32-can.yaml](../../my_proj/elevator-esp32-can.yaml), `esp32_can` in `LISTENONLY`. Measuring the bus and finding the bit rate: [Using the FNIRSI](Elevator_Plan.md#using-the-fnirsi) and [Next visit part 2](Elevator_Plan.md#part-2-measure-can0-with-the-technician).
+Config: [elevator-esp32-can.yaml](../../my_proj/elevator-esp32-can.yaml), `esp32_can` in `LISTENONLY`. Measuring the bus and finding the bit rate: [Using the FNIRSI](Step3_Measure.md#using-the-fnirsi) and [Step 3, part B](Step3_Measure.md#part-b-the-can0-bus).
 
 For calling the elevator (later, not a current goal), a relay contact in parallel with a hall call button is safer than sending CAN frames: the controller sees a normal button press. Installed by the technician.
 
 ### Going live: connect to CAN0
 
-🔴 Only with the technician, elevator out of service. Shared requirements and the [next-visit](Elevator_Plan.md#next-visit) plan apply.
+🔴 Only with the technician, elevator out of service. First close [step 2, part B](Step2_Prepare.md#part-b-prove-that-our-devices-are-silent) and [step 3](Step3_Measure.md).
 
 #### 1. Requirements
 
@@ -169,7 +169,7 @@ For calling the elevator (later, not a current goal), a relay contact in paralle
 
 | # | Name | Where | What to do |
 | --- | --- | --- | --- |
-| 1 | `venv\Scripts\esphome.exe run my_proj\elevator-esp32-can.yaml` | PowerShell, repo root. Not Git Bash: ESP-IDF refuses it | Set `can_bit_rate` to the [measured value](Elevator_Plan.md#using-the-fnirsi), then flash the ATOM Lite over USB, on the desk |
+| 1 | `venv\Scripts\esphome.exe run my_proj\elevator-esp32-can.yaml` | PowerShell, repo root. Not Git Bash: ESP-IDF refuses it | Set `can_bit_rate` to the [measured value](Step3_Measure.md#using-the-fnirsi), then flash the ATOM Lite over USB, on the desk |
 | 2 | 🔴 Elevator out of service, power off | Cabinet | Technician |
 | 3 | JP1 `02` and JP1 `03` | Controller, top left. Not by the paper manual V1.00, there JP1 is 110 V | Measure the resistance between them: about 60 Ω. If not, stop |
 | 4 | `H` ➡️ JP1 `02` (CANH0, green wire) | CAN base ➡️ controller | ⚠️ Go by the letters, not colours: STEP uses green for CANH and blue for CANL, the label of the base has blue for H and green for L |
@@ -185,4 +185,4 @@ A wrong bit rate does no harm in listen-only mode. In normal mode it would destr
 
 ## Tests and gaps
 
-The consolidated [tests](Elevator_Plan.md#tests) and [gaps](Elevator_Plan.md#gaps) are in the shared plan. In short: the lock logic passed the automatic test; nothing is tested on the board, the bus or the elevator; and it is not yet known whether `X16` is free or whether `F124`=2 behaves on the AS380S as the older manual says (gaps 23, 24).
+The consolidated [tests](Elevator_Plan.md#tests) and [gaps](Elevator_Plan.md#gaps) are in the shared plan. In short: the lock logic passed the automatic test; nothing is tested on the board, the bus or the elevator; and still open are the side of the input common (gap 36), and if `F124`=2 behaves on the AS380S as the older manual says (gap 24). `X16` looks free on the photo (gap 23).

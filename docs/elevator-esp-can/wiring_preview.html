@@ -169,11 +169,11 @@
       <div class="pin used"><div class="n">JP1-03</div><div class="s">CANL0</div></div>
       <div class="pin empty"><div class="n">JP1-04</div><div class="s">ADDMODE</div></div>
     </div>
-    <div class="cap">STEP JP9 — the relay goes on X16 · check it is free</div>
+    <div class="cap">STEP JP9 — the relay goes on X16 · empty on the photo, to confirm</div>
     <div class="strip">
       <div class="pin empty"><div class="n">JP9-01..04</div><div class="s">other</div></div>
       <div class="pin ctrl"><div class="n">JP9-05</div><div class="s">X16 ⟵ relay</div></div>
-      <div class="pin empty"><div class="n">0V / common</div><div class="s">return</div></div>
+      <div class="pin empty"><div class="n">JP10-08 or 06</div><div class="s">return · gap 36</div></div>
     </div>
     <div class="cap warn">Do not touch — a few cm to the right</div>
     <div class="strip">
@@ -192,7 +192,7 @@
     </figure>
     <ul class="key">
       <li><span class="b g">1</span><span><b>JP1 — CAN0, listen.</b> 01 GND · 02 CANH0 · 03 CANL0 · 04 ADDMODE. Our ATOM taps here, adding wires beside the existing ones.</span></li>
-      <li><span class="b p">2</span><span><b>JP9 pin 05 = X16 — relay (lock).</b> F124=2, F163=0. <span class="warn">JP9 is densely wired — confirm pin 05 is free; if not, use the locking input instead.</span></span></li>
+      <li><span class="b p">2</span><span><b>JP9 pin 05 = X16 — relay (lock).</b> F124=2, F163=0. <span class="warn">No wire in pin 05 on the photo — technician confirms; if taken, use the locking input.</span></span></li>
       <li><span class="b s">3</span><span><b>DB1 — LKDS serial.</b> The white cable to the lift block. In use — 🔴 do not unplug.</span></li>
       <li><span class="b r">4</span><span><b>JP4 — 110 V AC safety circuit.</b> 🔴 Do not touch. A few cm right of JP1.</span></li>
       <li><span class="b r">5</span><span><b>JP5 — brake / main contactor, high voltage.</b> 🔴 Do not touch.</span></li>
@@ -201,7 +201,7 @@
   </div>
   <div class="details">
     <figure><img src="detail-jp1.jpg" alt="JP1 close-up"><figcaption><b>1 · JP1</b> — the CAN0 listen tap. Pins 01 GND / 02 CANH0 / 03 CANL0.</figcaption></figure>
-    <figure><img src="detail-jp9.jpg" alt="JP9 close-up"><figcaption><b>2 · JP9</b> — X16 is pin 05. The strip is densely wired (tags JP9.1–JP9.11): verify the pin before using it.</figcaption></figure>
+    <figure><img src="detail-jp9.jpg" alt="JP9 close-up"><figcaption><b>2 · JP9</b> — X16 is pin 05. No wire in it on this photo, nor in 02 and 12. Technician confirms.</figcaption></figure>
   </div>
 
   <h2>LKDS block connectors — marked (2027-01-01)</h2>
@@ -222,7 +222,7 @@
   <p class="note">This is the block itself — <b>no АМБ adapter is installed</b>. To build route 3 the adapter joins <b>XP5</b> (the CAN bus). See the <a href="Elevator_Plan.md#routes-and-priority">route ranking</a>.</p>
 
   <h2>Full terminal reference — AS380S V2.0 (for information)</h2>
-  <p class="note" style="margin-bottom:6px">Every terminal the manual lists for our board (V2.0, table 4.2), including the ones we never touch. <span class="warn">The V1.00 paper manual numbers these differently — never wire by it.</span> The cover shows only <b>JPx</b> and pin numbers, not signal names: confirm each by meter. Rows marked <b>to confirm</b> are not in our notes yet.</p>
+  <p class="note" style="margin-bottom:6px">Every terminal the manual lists for our board (V2.0, table 4.2), including the ones we never touch. <span class="warn">The V1.00 paper manual numbers these differently — never wire by it.</span> The cover shows only <b>JPx</b> and pin numbers, not signal names: confirm each by meter.</p>
   <table class="ref">
     <thead><tr><th>Terminal</th><th>Pins</th><th>Function (V2.0 manual)</th><th>On unit A</th><th>Our use</th></tr></thead>
     <tbody>
@@ -231,11 +231,11 @@
       <tr><td><b>JP3</b></td><td>4</td><td>CAN1 duplicate / RS485 — marked 485A+ / 485B-. Community monitoring, read only, protocol unpublished</td><td class="c">Empty</td><td><span class="u a">—</span></td></tr>
       <tr><td><b>JP4</b></td><td>7</td><td>110 V AC safety &amp; door-lock circuit</td><td>Wired</td><td><span class="u n">🔴 never</span></td></tr>
       <tr><td><b>JP5</b></td><td>5</td><td>High voltage — brake &amp; main contactor</td><td>Wired</td><td><span class="u n">🔴 never</span></td></tr>
-      <tr><td><b>JP6</b></td><td>~10</td><td>Low-voltage digital I/O strip (X inputs / Y outputs). Exact pin map <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u a">—</span></td></tr>
-      <tr><td><b>JP7</b></td><td>~9</td><td>Low-voltage digital I/O strip. Exact pin map <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u a">—</span></td></tr>
-      <tr><td><b>JP8</b></td><td>12</td><td>Low-voltage inputs. Includes X0 / X1 inspection (01, 02). Other pins <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u n">🔴 inspection</span></td></tr>
-      <tr><td><b>JP9</b></td><td>9</td><td>Low-voltage inputs. 04 = X15 fire return · <b>05 = X16 backup power</b>. Other pins <b>to confirm (#32)</b></td><td>Densely wired</td><td><span class="u y">X16 = lock</span></td></tr>
-      <tr><td><b>JP10</b></td><td>—</td><td>A terminal block (V1.00 had a DEBUG port here)</td><td>Terminal block</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP6</b></td><td>12</td><td>🔴 Relay contacts up to 250 V AC, Y10–Y14: star contactor, door pre-opening, blackout levelling (05, 06), fire signal, spare</td><td>01–04, 07–09 wired</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP7</b></td><td>10</td><td>🔴 Relay contacts up to 250 V AC, Y15–Y19, spare in the manual</td><td>01–04, 07, 08 wired</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP8</b></td><td>12</td><td>Inputs X0–X11: inspection (01, 02), up / down by hand, slow-down and levelling switches, contactor and brake checks</td><td>Wired</td><td><span class="u n">🔴 inspection</span></td></tr>
+      <tr><td><b>JP9</b></td><td>12</td><td>Inputs X12–X23. 04 = X15 fire return · <b>05 = X16 backup power</b></td><td><b>05 empty</b>, also 02, 12</td><td><span class="u y">X16 = lock</span></td></tr>
+      <tr><td><b>JP10</b></td><td>8</td><td>Inputs X24–X29 · <b>06 = 24 V, 07 = input common, 08 = 0 V</b></td><td>01, 08 wired; 03–07 hidden</td><td><span class="u a">return side, #36</span></td></tr>
       <tr><td><b>JP11</b></td><td>3</td><td>Analog load / weighing input</td><td class="c">Empty</td><td><span class="u a">—</span></td></tr>
       <tr><td><b>DB1</b></td><td>DB9</td><td>Hand-held operator port. Used by the LKDS block — crossed RS232 cable ЛНГС.465213.060.610-08</td><td>White cable to LKDS</td><td><span class="u n">🔴 don't unplug</span></td></tr>
     </tbody>
@@ -271,23 +271,20 @@
   </div>
 
   <h2>Debug points for the FNIRSI 2C53T oscilloscope</h2>
-  <p class="note">FNIRSI 2C53T — 2 channels, 50 MHz, 250 MS/s. Battery power, 10X probes. It shows levels and bit rate; it <b>can't decode frames</b> (that's the ATOM's job). <span class="warn">🔴 No CAT rating, and both scope grounds are joined inside: probe only low-voltage signal terminals, never mains or HV, and put both ground clips on the same GND.</span></p>
+  <p class="note">FNIRSI 2C53T — 2 channels, 50 MHz, 250 MS/s. Battery power, 10X probes. It shows levels and bit rate; it <b>can't decode frames</b> (that's the ATOM's job). <span class="warn">🔴 No CAT rating, and both scope grounds are joined inside: touch only our three wires, never mains or HV, and put both ground clips on the same GND.</span></p>
   <div class="two">
     <div>
-      <div class="grp"><div class="cap">✅ Safe to probe — low-voltage buses</div></div>
+      <div class="grp"><div class="cap">✅ The only place for the FNIRSI — our three wires from JP1</div></div>
       <div class="strip">
         <div class="pin used"><div class="n">JP1 01·02·03</div><div class="s">CAN0</div></div>
-        <div class="pin used"><div class="n">JP2 01·02·03</div><div class="s">CAN1</div></div>
-        <div class="pin empty"><div class="n">JP3</div><div class="s">RS485 if wired</div></div>
-        <div class="pin ctrl"><div class="n">JP9-05</div><div class="s">X16 DC level</div></div>
       </div>
-      <p class="note">Main target: <b>JP1 CAN0</b>, our listen bus. JP2 / JP3 only to look at the group bus or a live RS485. JP9-05: a DC-volts check that the X16 input really toggles — red lead in the voltage socket, clip to GND.</p>
+      <p class="note"><b>JP1 CAN0</b>, at the free end of our three wires, outside the cabinet. Inputs such as X16 and JP10 are measured by the technician with their own rated meter.</p>
     </div>
     <div>
       <div class="grp"><div class="cap warn">🔴 Never with this meter — no CAT rating</div></div>
       <ul>
         <li>JP4 (110 V), JP5 (brake / main contactor)</li>
-        <li>JP6 / JP7 / JP8 — until a specific pin is confirmed low-voltage</li>
+        <li>JP6 / JP7 — relay contacts for up to 250 V AC, can be live</li>
         <li>Contactors (KMB / KMZ / KMY), motor U/V/W, mains L1/L2/L3</li>
         <li>RZ1 braking resistor, the transformer, the power supply</li>
         <li>Ohms / continuity on a <b>live</b> bus — it feeds voltage in</li>
@@ -306,18 +303,18 @@
       <tr><td>Bit rate</td><td>1 / shortest-pulse width</td><td>1 µs = 1000k · 8 µs = 125k · 20 µs = 50k</td></tr>
     </tbody>
   </table>
-  <p class="note">Full method, settings and the bit-rate table: <a href="Elevator_Plan.md#using-the-fnirsi">Elevator_Plan.md → Using the FNIRSI</a>. Device limits: <a href="../ESPHome-tech.md#measuring-tools">tech inventory</a>.</p>
+  <p class="note">Full method, settings and the bit-rate table: <a href="Step3_Measure.md#using-the-fnirsi">Step3_Measure.md → Using the FNIRSI</a>. Device limits: <a href="../ESPHome-tech.md#measuring-tools">tech inventory</a>.</p>
 
   <h2>Open gaps — confirm before any wiring</h2>
   <p class="note" style="margin-bottom:6px">What is still unconfirmed and could change the wiring or the lock. Full tracker, with all 30+ items: <a href="Elevator_Plan.md#gaps">Elevator_Plan.md → Gaps</a>.</p>
   <table class="ref">
     <thead><tr><th>#</th><th>Gap</th><th>Where / how to resolve</th></tr></thead>
     <tbody>
-      <tr><td><b>23</b></td><td>Is <b>X16</b> (JP9-05) free on unit A, and the values of F09 / F26 / F124 / F163</td><td>🔴 Technician confirms pin 05 and reads the parameters — JP9 is densely wired</td></tr>
+      <tr><td><b>36</b></td><td>Is the input common JP10-07 joined to <b>06 (24 V) or 08 (0 V)</b>: where the second relay wire goes</td><td>🔴 Photo in step 1, voltage in step 3</td></tr>
+      <tr><td><b>23</b></td><td>Values of F09 / F26 / F124 / F163. X16 (JP9-05) is empty on the photo</td><td>🔴 Technician confirms pin 05 and reads the parameters</td></tr>
       <tr><td><b>24</b></td><td>Does <b>F124 = 2</b> behave on the AS380S as the older manual says (car finishes its car calls first)</td><td>🔴 Technician or STEP, then the test</td></tr>
       <tr><td>4</td><td>Which wire is really <b>CANH</b> — manuals give different colours, and JP1 01 &amp; 03 both look blue</td><td>Terminal number, then the FNIRSI</td></tr>
-      <tr><td>2</td><td><b>Bit rate</b> of CAN0 — not in any manual</td><td>FNIRSI on JP1, visit part 2</td></tr>
-      <tr><td>32</td><td>Full <b>I/O map of JP6–JP9</b> beyond CAN/RS485 and X0/X1/X15/X16 — which terminals are safe to probe</td><td>V2.0 table 4.2, or the technician</td></tr>
+      <tr><td>2</td><td><b>Bit rate</b> of CAN0 — not in any manual</td><td>FNIRSI, step 3</td></tr>
       <tr><td>19</td><td><b>RS485</b> protocol, and whether the port accepts any command (monitoring only?)</td><td>Ask STEP or the technician</td></tr>
       <tr><td>25</td><td>Is there an automatic <b>transfer switch</b>, with a free "on generator" contact</td><td>Label, its manual, the electrician</td></tr>
       <tr><td><b>27</b></td><td>Which elevator stays for <b>firefighters</b>, and is it linked to unit A over CAN1</td><td>🔴 Maintenance company; light CAN1, F23</td></tr>

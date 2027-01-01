@@ -11,11 +11,11 @@ The goal is to take the extra elevators out of service on generator power. Three
 | **1** | ESP lock on `X16` | [ESP32_Lock.md](ESP32_Lock.md) | ESP closes a dry contact on the backup-power input; also listens on CAN. **Main route** |
 | 2 | Direct contact on `X16` | [Relay_Lock.md](Relay_Lock.md) | Transfer-switch contact on the same input, no ESP. Fallback |
 | 3 | LKDS Modbus adapter | [LKDS_Lock.md](LKDS_Lock.md) | Block/unblock calls through the LKDS block. Approved, adapter to buy |
-| — | Shared plan | [Elevator_Plan.md](Elevator_Plan.md) | Route ranking, safety, the visit, measurement, decisions, tracker, tests, gaps |
+| — | Shared plan | [Elevator_Plan.md](Elevator_Plan.md) | **Start here**: roadmap in five steps, route ranking, safety, decisions, tracker, gaps |
+| — | Steps | [1 Look](Step1_Look.md), [2 Prepare](Step2_Prepare.md), [3 Measure](Step3_Measure.md), [4 Capture](CAN_Dump_Plan.md), [5 Ready](Step5_Ready.md) | Tools, where to begin, when to stop |
 | — | Facts | this page | Terminals, voltages, LKDS block, router, sources |
 | — | LKDS MQTT | [LKDS_MQTT.md](LKDS_MQTT.md) | MQTT data fields and draft sensors |
 | — | LKDS software | [software.md](software.md) | LKDS PC tools, the `АМБ` Modbus adapter and its config utility |
-| — | CAN protocol dump | [CAN_Dump_Plan.md](CAN_Dump_Plan.md) | Optional method: full CAN capture + decode with the USB-CAN adapter and kali |
 | — | Wiring preview | [wiring_preview.html](wiring_preview.html) | Diagrams and the marked photos of the controller and the block |
 | ❌ | Danger reference | [danger_path.md](danger_path.md) | Why transmitting on the STEP CAN is ruled out, and the listen-only capture taps. **NOT the plan** |
 
@@ -56,7 +56,7 @@ There are at least **two controllers**, seen on two photos by the user, received
 ### Unit A in detail
 
 > [!NOTE]
-> A close, sharp photo of unit A (2027-01-01) confirms the board is **`AStar` / `iAStar`** (label `AStar`, panel `UFC`), rating `038.0…SPW01EN01`, display `d.11.][`, and the top row **JP1 JP2 JP3 JP4 JP5** with pin counts 4·3·4·7·5 — matching manual V2.0. DB1 carries the white LKDS cable. **JP9 is densely wired** (tags JP9.1–JP9.11), so `X16` (pin 05) may already be used. Marked image: [wiring_preview.html](wiring_preview.html).
+> A close, sharp photo of unit A (2027-01-01) confirms the board is **`AStar` / `iAStar`** (label `AStar`, panel `UFC`), rating `038.0…SPW01EN01`, display `d.11.][`, and the top row **JP1 JP2 JP3 JP4 JP5** with pin counts 4·3·4·7·5 — matching manual V2.0. DB1 carries the white LKDS cable. JP9 has wires tagged JP9.1 to JP9.11, but **none in `05` (`X16`)**, nor in 02 and 12 (photo read again 2027-01-01; to be confirmed on site). Marked image: [wiring_preview.html](wiring_preview.html).
 
 Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal numbers, **not** the signal names. The product label reads `AStar`; the board's silk-screen name (V2.0 shows `AS.T029`) is not clearly readable.
 
@@ -68,12 +68,51 @@ Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal
 | JP3 01 to 04 | CAN1 / RS485 (`485A+`, `485B-`). V2.0 lists only 3 terminals | **Empty** — reconfirmed on the close photo, 2027-01-01 (zoom of [unit-a-controller.jpg](unit-a-controller.jpg): JP1, JP2, JP4, JP5 wired, JP3 slots open) |
 | 🔴 JP4 01 to 07 | 110 V AC safety and door lock circuit | Connected, right next to JP3 |
 | 🔴 JP5 01 to 05 | High voltage: brake and main contactor | Connected |
-| JP6, JP7 | Right-side low-voltage I/O strips (X inputs / Y outputs), about 10 and 9 pins. Function map **to confirm** (gap #32) | Connected |
-| JP8 01 to 12 | Left-side low-voltage inputs. `X0`/`X1` inspection on 01, 02; the rest **to confirm** (gap #32) | Connected |
-| JP9 01 to 09 | Left-side low-voltage inputs. 04 `X15` fire return, 05 `X16` backup power; the rest **to confirm** (gap #32) | **Densely wired** |
-| JP10 | V1.00 `DEBUG` port; V2.0 a terminal block | A terminal block, on unit B too |
+| JP6 01 to 12 | Relay outputs `Y10` to `Y14`, see [below](#inputs-and-outputs-jp6-to-jp10) | Wires in 01 to 04 and 07 to 09. Empty: 05, 06, 10 to 12 |
+| JP7 01 to 10 | Relay outputs `Y15` to `Y19` | Wires in 01 to 04, 07, 08. Empty: 05, 06, 09, 10 |
+| JP8 01 to 12 | Inputs `X0` to `X11`. 🔴 01, 02 inspection | Connected |
+| JP9 01 to 12 | Inputs `X12` to `X23`. 04 `X15` fire return, **05 `X16` backup power** | **05 is empty**, also 02 and 12. The others have wires |
+| JP10 01 to 08 | Inputs `X24` to `X29`, and the [input common](#input-common) | Wires in 01 and 08. 02 empty. 03 to 07 hidden behind the cables |
 | JP11 01 to 03 | Analog load input | Empty |
 | DB1 | 9-pin port. V2.0, figure 4.3: hand-held operator | White cable to the LKDS block, see below |
+
+### Inputs and outputs, JP6 to JP10
+
+V2.0, table 4.2, pages 13 to 15, read as an image 2027-01-01. Nothing here is touched except `X16`.
+
+- JP8, JP9 and JP10 are inputs at 24 V DC.
+- 🔴 **JP6 and JP7 are relay contacts, made for up to 250 V AC** (V2.0, technical data). What is wired to them on unit A is not known, so treat them as dangerous, also with the controller off.
+
+| Terminal | Signal | Terminal | Signal |
+| --- | --- | --- | --- |
+| JP6 01, 02 | `Y10` star contactor | JP8 09 | `X8` main contactor check |
+| JP6 03, 04 | `Y11` door pre-opening | JP8 10 | `X9` brake contactor check |
+| JP6 05, 06 | `Y12` blackout levelling | JP8 11, 12 | `X10`, `X11` brake switches |
+| JP6 07, 08, 09 | `Y13` fire signal: NO, NC, common | JP9 01 | `X12` motor temperature |
+| JP6 10, 11, 12 | `Y14` spare: NO, NC, common | JP9 02 | `X13` door pre-opening relay check |
+| JP7 01 to 10 | `Y15` to `Y19` spare, each with its common | JP9 03 | `X14` door zone |
+| 🔴 JP8 01, 02 | `X0`, `X1` inspection, closed = automatic | 🔴 JP9 04 | `X15` fire return or firemen switch |
+| 🔴 JP8 03, 04 | `X2`, `X3` up and down by hand | **JP9 05** | **`X16` blackout levelling or backup power** |
+| JP8 05, 06 | `X4`, `X5` slow-down switches | JP9 06 | `X17` door lock relay check |
+| JP8 07, 08 | `X6`, `X7` levelling switches | JP9 07, 08 | `X18`, `X19` slow-down switches 2 |
+| JP9 09, 10 | `X20` brake contactor 2, `X21` star contactor | JP9 11 | `X22` door bypass |
+| JP9 12 | `X23` spare | JP10 01 to 04 | `X24` to `X27` spare |
+| 🔴 JP10 05 | `X29` base blocking | JP10 06, 07, 08 | `DC24V`, `VCOM`, `DC0V` |
+
+`X15` to `X18` and `X20` to `X26` can be given another function. "Spare" is the manual's word: some of these terminals have wires on unit A. Each input has its own light on the board (figure 4.3), visible through the red window.
+
+#### Input common
+
+JP10 `07` (`VCOM`) is the common side of all inputs. An outside bridge decides how they switch. The manual calls these terminals "JP9.6 to JP9.8" in this row, by position it means JP10.
+
+| Bridge | An input is on when it is joined to |
+| --- | --- |
+| `07` with `06` (24 V) | `08`, 0 V |
+| `07` with `08` (0 V) | `06`, 24 V |
+
+Which one unit A has is not known (gap 36). One wire is in `08` on the photo.
+
+#### DB1
 
 **DB1 cable: it goes to the LKDS block.** Confirmed 2026-12-31 by two photos from the user:
 
@@ -156,7 +195,7 @@ V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding 
 | Interference | The drive can disturb CAN at low speed. The maker's remedy is the PWM mode, F247 with F245 = 2 in V1.00. For the technician only | V1.00, page 49; also in V2.0, chapter 6 |
 | Bus wires | 24 V red (TXV+), GND yellow (TXV-), CANH green (TXA+), CANL blue (TXA-) | V2.0, chapter 5 |
 | ⚠️ Colours are not proof | For unshielded cable the older manual recommends **yellow** for TXA+ and **green** for TXA-, so there green is CANL. Go by the terminal number, and check with a measurement | AS380 V2.12, 4.3.1 |
-| Terminators | 120 Ω at each end, 60 Ω measured between TXA+ and TXA-. The same for the parallel bus. This chapter calls CAN0 "CAN1" and CAN1 "CAN2" | V2.0, 9.5.3 |
+| Terminators | 120 Ω at each end, so a measurement between TXA+ and TXA- should give 60 Ω. Not measured on unit A yet. The same for the parallel bus. This chapter calls CAN0 "CAN1" and CAN1 "CAN2" | V2.0, 9.5.3 |
 | 24 V supply | 24.0 V ± 0.3 V DC | V2.0, 9.3.2 |
 | Idle voltage to TXV- | TXA+ 2.6 V, TXA- 2.4 V | AS380 V3.0, table 9.1 |
 | Cable | Bus up to 500 m, branches up to 3 m, twisted pair | AS380 V2.12, 4.3.2 |
@@ -174,7 +213,7 @@ Functions of the controller that take the elevator out of service in an orderly 
 | Fact | Value | Source |
 | --- | --- | --- |
 | Input for building backup power | `X16`, JP9 05, low-voltage input: "Blackout emergency leveling input / backup power supply" | V2.0, table 4.2 |
-| `F124` | What `X16` does: 0 = emergency levelling in a blackout (factory), 1 = earthquake, 2 = **building backup power** | Values: AS380 V2.12, page 167. V2.0 has the parameter with the same range, 0 to 2, without the values |
+| `F124` | What `X16` does: 0 = emergency levelling in a blackout (factory), 1 = earthquake, 2 = **building backup power** | Values: AS380 V2.12, page 166. V2.0 has the same range, 0 to 2, and its table 4.3 lists the same three functions under the same numbers |
 | `F163` | On backup power, after returning to the base floor: 0 = **stop** (factory), 1 = may continue running. For a single elevator or a parallel pair | V2.0, chapter 6; AS380 V2.12, page 167 |
 | Status code 25 | "Backup power supply", on the operator panel | V2.0, table 8.5 |
 | Groups with the group board `SM-GC` | On backup power the elevators return to the base floor one by one | AS380 V2.12, 6.6.3 |
@@ -182,7 +221,7 @@ Functions of the controller that take the elevator out of service in an orderly 
 | `F09` | Base floor for locking, factory 1 | V2.0, chapter 6 |
 | Input for locking | A key switch contact on a hall display board, or a redefinable input with function 7 | AS380 V2.12, 6.5; V2.0, table 4.3 |
 | Redefinable inputs | 2 = backup power supply, 7 = elevator locking. Which parameter assigns them is not stated | V2.0, table 4.3 |
-| `F26` | Normally open or closed, for inputs from `X16` | V2.0, chapter 6 |
+| `F26` | Normally open or closed, for inputs from `X16`. The lowest bit is `X16`, 1 = normally closed. Factory 2, so `X16` is normally open | V2.0, chapter 6 and table 9.3; bits: AS380 V2.12, page 159 |
 | 🔴 `X0`, `X1`, JP8 01 and 02 | Inspection mode, used for maintenance. Not a lock: in this mode the car is moved by hand | V2.0, table 4.2 |
 
 ## LKDS "Обь" lift block 7.x

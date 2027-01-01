@@ -73,7 +73,9 @@ USB-to-CAN dongle (user, 2027-01-01), for laptop-based CAN capture and analysis.
 
 | | UTC-T01 |
 | --- | --- |
-| Protocol | CAN 2.0A (standard, 11-bit IDs) per the datasheet; 29-bit support **to confirm** (gap #34) |
+| Chip | STM32F072, CAN transceiver PCA82C250 (schematic in the datasheet, page 5) |
+| Isolation | 🔴 **None.** CAN `GND` is the USB ground of the laptop |
+| Protocol | CAN 2.0A (11-bit IDs) per the datasheet. The chip can do 29-bit too, **to confirm** (gap 34) |
 | Bit rate | 5 kbps–1 Mbps, custom |
 | Terminals | 3-pin screw: `CANH`, `CANL`, `GND` |
 | DIP switch | `120R` / `0R` / `BOOT` — switchable 120 Ω terminator; `BOOT` for flashing |
@@ -82,23 +84,24 @@ USB-to-CAN dongle (user, 2027-01-01), for laptop-based CAN capture and analysis.
 
 Source: device datasheet `USB-To-CAN.pdf` (user's file, not in the repo), read 2027-01-01.
 
-- 🔴 **Set the DIP to `0R`** on the STEP bus — it already has its two 120 Ω (~60 Ω measured). `120R` would add a third terminator.
+- 🔴 **Set the DIP to `0R`** on the STEP bus — it should already have its two 120 Ω (about 60 Ω, not measured yet). `120R` would add a third one.
+- 🔴 **Laptop on battery** while it is connected to the elevator: no charger, network cable, dock or screen, as the adapter has no isolation.
 - 🔴 **Listen-only / silent mode must be enabled and verified** (silence test on a bench bus) before touching the live elevator bus — a CAN node ACKs frames and sends error frames on a wrong bit rate. Not guaranteed on this clone (gap #33). If unsure, use the ESP32 `esp32_can` `LISTENONLY` instead.
 - Complements the ESP32 ATOM: the adapter is the discovery/capture tool on a laptop (no ESPHome or Wi-Fi needed at the cabinet); the ATOM stays the permanent Home Assistant monitor, and handles 29-bit IDs.
 
 #### Firmware (CANable-compatible)
 
-Seeed markets the UTC-T01 as **"PCAN / CANable compatible"**, classic CAN **2.0A** only (no CAN-FD), STM32-based ([datasheet](https://files.seeedstudio.com/Bazaar/product_pdf/100030768.pdf)). Because it is classic-CAN only, it matches the **CANable 1.0** firmware line, **not** the `canable2/` (CAN-FD) builds. 🔴 Confirm the board markings before flashing (gap #35); flashing a CANable-2.0 image can brick it.
+Seeed sells the UTC-T01 as "PCAN / CANable compatible", and the [datasheet](https://files.seeedstudio.com/Bazaar/product_pdf/100030768.pdf) says that SLCAN and candleLight can be flashed. It names no files. The builds below are made for the **CANable 1.0**; `canable2/` is for another chip. 📝 None was tested on this adapter.
 
 | Firmware | Use | CANable 1.0 build |
 | --- | --- | --- |
-| PCAN (factory) | Windows PCAN-View / python-can `pcan`. Ships by default | `pcan-firmware/pcan_canable_hw-449dc73.bin` |
-| candleLight (`gs_usb`) | **Plug-and-play SocketCAN in kali** (recommended for capture) | `candlelight-firmware/gsusb_canable_a8a0757.bin` |
-| SLCAN | SocketCAN via `slcand` over a serial `/dev/ttyACM*` | `slcan-firmware/canable-1205aa6.bin` (`.dfu` also there) |
+| PCAN (factory) | Linux `peak_usb`, Windows PCAN-View. Ships by default. ⚠️ The file is for the CANable: it may differ from the factory firmware | `pcan-firmware/pcan_canable_hw-449dc73.bin` |
+| candleLight (`gs_usb`) | Linux `gs_usb`, offers listen-only | `candlelight-firmware/gsusb_canable_a8a0757.bin` |
+| SLCAN | Serial `/dev/ttyACM*`. 🔴 `slcand -o` is **normal** mode. Silent only with `M1` before `O`, `slcand -l` doesn't work with it ([commands](https://github.com/normaldotcom/canable-fw)) | `slcan-firmware/canable-1205aa6.bin` (`.dfu` also there) |
 
 - Download folder: <https://canable.io/builds/> (sub-folders `candlelight-firmware/`, `slcan-firmware/`, `pcan-firmware/`; CAN-FD boards only: `canable2/`). Sources: SLCAN [normaldotcom/canable-fw](https://github.com/normaldotcom/canable-fw), candleLight [normaldotcom/candleLight_fw](https://github.com/normaldotcom/candleLight_fw). Guide: [canable.io/getting-started](https://canable.io/getting-started.html).
-- **Flashing:** set the DIP to `BOOT`, replug → the STM32 DFU bootloader. Easiest: the web updater <https://canable.io/updater> (Chrome, WebUSB, auto-selects the build). Or DFU by hand: `sudo dfu-util -d 0483:df11 -c 1 -i 0 -a 0 -s 0x08000000 -D <file>.bin`. Set the DIP back and replug afterwards.
-- The three CANable-1.0 binaries above are downloaded; for where the local copies are kept see the [dump plan](elevator-esp-can/CAN_Dump_Plan.md#usb-can-adapter-firmware).
+- **Flashing:** set the DIP to `BOOT`, replug → the STM32 DFU bootloader. Easiest: the web updater <https://canable.io/updater> (Chrome). It asks for the device: choose `CANable / CANable Pro 0.4 and older`. Or DFU by hand: `sudo dfu-util -d 0483:df11 -c 1 -i 0 -a 0 -s 0x08000000 -D <file>.bin`. Set the DIP back and replug afterwards.
+- Local copies: [software/README.md](../software/README.md). Which one to use, and how listen-only differs: [step 4](elevator-esp-can/CAN_Dump_Plan.md#usb-can-adapter-firmware).
 
 ### CAN / network debug environment (kali-linux WSL2)
 
@@ -108,7 +111,7 @@ The `kali-linux` WSL2 distro is the project's environment for passive CAN and ne
 
 | Package | Version | For |
 | --- | --- | --- |
-| `python-can` | 4.7.0 | CAN bus access; backends `slcan`, `socketcan`, `gs_usb`, `serial`, `pcan` all available |
+| `python-can` | 4.7.0 | CAN bus access; we use `socketcan`. `gs_usb` doesn't load (`pyusb` is missing), `pcan` is not tested |
 | `cantools` | 46.0.0 | DBC parsing, frame decode |
 | `can-isotp` | 2.0.7 | ISO-TP (multi-frame) |
 | `pyserial` | 3.5 | serial backend for SLCAN dongles |
@@ -125,8 +128,9 @@ The `kali-linux` WSL2 distro is the project's environment for passive CAN and ne
 | Windows drives | `/mnt/c`, `/mnt/d` mounted — existing captures readable directly |
 
 - `sudo` is needed for `ip link` / `modprobe` (bringing up `can0`, loading `vcan`).
-- kali is **not** the default WSL distro — attach the UTC-T01 with `usbipd attach --wsl --distribution kali-linux`. The `usbip` client may need installing in kali.
-- Best for **offline analysis** (decode saved CAN logs; open LKDS captures in `tshark`/`wireshark`) and **bench CAN** with the UTC-T01 via `slcand` or `vcan` replay. **Not** for live LAN sniffing at the cabinet — WSL2 NAT doesn't see the physical LAN; capture there with Windows Wireshark, then analyse in kali.
+- kali is **not** the default WSL distro — attach the UTC-T01 with `usbipd attach --wsl kali-linux --busid <busid>` (syntax from `usbipd attach --help`, 2027-01-01, not tested with the adapter). `usbipd` warns that `USBPcap` on this laptop needs `bind --force`.
+- Missing in kali: `dfu-util` (only for flashing by hand), `mosquitto_sub`.
+- Best for **offline analysis** (decode saved CAN logs; open LKDS captures in `tshark`/`wireshark`) and **CAN** with the UTC-T01, or a replay on `vcan`. **Not** for live LAN sniffing at the cabinet — WSL2 NAT doesn't see the physical LAN; capture there with Windows Wireshark, then analyse in kali.
 - Passive, read-only only, as the [`AGENTS.md`](../AGENTS.md) guardrails require. The UTC-T01 safety rules above (DIP `0R`, verified listen-only) apply here too.
 
 ## Other devices

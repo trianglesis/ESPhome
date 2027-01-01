@@ -5,7 +5,7 @@
 > [!CAUTION]
 > **Why this is the "danger path".** The dangerous part is **transmitting** on the STEP CAN buses (JP1/JP2). CAN0 is a **life-safety bus**: a wrong frame — or `NORMAL` mode opened at the wrong bit rate — can **stop the car (fault 08), make it move, or jam the doors**, with people inside and no undo. That is why the project **never leaves `LISTENONLY`** and never switches the ESP to `NORMAL`.
 >
-> **Capturing is safe; controlling is not.** Listening (the taps below, `LISTENONLY`) cannot disturb the bus. Everything about *sending* on this page is kept only as a **record of what not to do** and why. Control stays on the documented `X16` relay ([route 1](ESP32_Lock.md)) — no CAN transmit is ever needed.
+> **Listening is allowed; controlling is not.** A device that is really silent doesn't disturb the bus. "Really silent" has to be [proven on the bench](Step2_Prepare.md#part-b-prove-that-our-devices-are-silent) first: a setting alone is not proof. Everything about *sending* on this page is kept only as a **record of what not to do** and why. Control stays on the documented `X16` relay ([route 1](ESP32_Lock.md)) — no CAN transmit is ever needed.
 >
 > 🔴 Never touch JP4 (110 V safety), JP5 (HV brake/contactor) or DB1 (LKDS link).
 
@@ -27,7 +27,7 @@
 | `L` | JP1 03 | `CANL0` |
 | — | JP1 04 | `ADDMODE` (leave empty) |
 
-No 120 Ω terminator on our side — the bus already has its two (measured ~60 Ω between 02–03).
+No 120 Ω terminator on our side — the bus should already have its two (about 60 Ω between 02 and 03, not measured yet).
 
 ### Protocol-recovery procedure
 

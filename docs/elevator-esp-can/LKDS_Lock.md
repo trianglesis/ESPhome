@@ -141,7 +141,7 @@ Nothing tested. No hardware, no adapter, the commands not confirmed.
 | 2 | Does the adapter need the block's key to join the CAN bus | Whether we can add it without the operator | Ask LKDS, or try on the bench |
 | 3 | Does blocking a call ever stop a car mid-trip, or only refuse new calls | 🔴 Safety | Test, watch the car |
 | 4 | Price and delivery of the `АМБ` adapter | Cost | Ask LKDS |
-| 5 | Is the block's CAN bus reachable at `XP5`, and is there a 9–24 V supply there | Connecting the adapter | Photo at the visit, [part 1](Elevator_Plan.md#next-visit) |
+| 5 | Is the block's CAN bus reachable at `XP5`, and is there a 9–24 V supply there | Connecting the adapter | Photo, [step 1](Step1_Look.md) |
 | 6 | Which elevators share one block or one CAN bus | How many adapters | The visit, and the maintenance company |
 | 7 | Does the dispatcher keep working with our adapter on the bus | Not breaking what works | LKDS, and watch after connecting |
 

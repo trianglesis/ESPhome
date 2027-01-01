@@ -1,0 +1,94 @@
+# 🔴 DESK ONLY. This device SENDS on CAN. Never connect it to an elevator, not even "only to look":
+# in normal mode it also answers and reports errors on the bus.
+# After the test, flash elevator-esp32-can.yaml (listen only) over it before the ATOM leaves the desk.
+#
+# Use: tests B2, B3, B4 and B6 in docs/elevator-esp-can/Step2_Prepare.md
+# Board: M5Stack ATOM Lite + ATOMIC CANBus Base. No Wi-Fi, USB only.
+# After power on it sends nothing. Each press of the button goes one further:
+#   off (red) -> one 11-bit frame per second (green) -> one 29-bit frame per second (blue) -> off
+
+substitutions:
+  can_bit_rate: 125KBPS
+
+esphome:
+  name: can-bench-sender
+  friendly_name: CAN bench sender DESK ONLY
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: show_mode
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+logger:
+
+globals:
+  - id: send_mode # 0 off, 1 = 11-bit, 2 = 29-bit
+    type: int
+    initial_value: "0"
+  - id: counter
+    type: uint32_t
+    initial_value: "0"
+
+canbus:
+  - platform: esp32_can
+    id: bench_can
+    tx_pin: GPIO22
+    rx_pin: GPIO19
+    can_id: 0x123
+    bit_rate: ${can_bit_rate}
+    mode: NORMAL
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: led
+    pin: GPIO27
+    num_leds: 1
+    chipset: SK6812
+    channel_colors: GRB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+script:
+  - id: show_mode
+    then:
+      - light.turn_on:
+          id: led
+          brightness: 40%
+          red: !lambda "return id(send_mode) == 0 ? 1.0f : 0.0f;"
+          green: !lambda "return id(send_mode) == 1 ? 1.0f : 0.0f;"
+          blue: !lambda "return id(send_mode) == 2 ? 1.0f : 0.0f;"
+      - lambda: |-
+          static const char *const NAMES[] = {"off", "11-bit, ID 123", "29-bit, ID 12345678"};
+          ESP_LOGW("bench", "DESK ONLY. Sending: %s", NAMES[id(send_mode)]);
+
+binary_sensor:
+  - platform: gpio
+    id: button
+    pin:
+      number: GPIO39
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - lambda: id(send_mode) = (id(send_mode) + 1) % 3;
+      - script.execute: show_mode
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: return id(send_mode) != 0;
+          then:
+            - lambda: |-
+                // Last byte counts up, so a repeated frame can be told from a new one
+                uint32_t n = id(counter)++;
+                std::vector<uint8_t> data = {0xBE, 0x7C, 0x00, (uint8_t) n};
+                bool ext = id(send_mode) == 2;
+                auto err = id(bench_can).send_data(ext ? 0x12345678 : 0x123, ext, false, data);
+                ESP_LOGI("bench", "frame %u: %s", (unsigned) n,
+                         err == esphome::canbus::ERROR_OK ? "queued" : "not queued, the last one is still repeating");

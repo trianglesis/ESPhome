@@ -25,7 +25,9 @@ logger:
   logs:
     canbus: INFO
 
+# reboot_timeout 0s: no restart without Home Assistant or Wi-Fi, which would cut a capture
 api:
+  reboot_timeout: 0s
   encryption:
     key: !secret elevator_esp32_can_api_key
 
@@ -35,6 +37,7 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  reboot_timeout: 0s
   ap:
     ssid: Elevator CAN Fallback
     password: !secret elevator_esp32_can_ap_password
