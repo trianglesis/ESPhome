@@ -38,6 +38,7 @@ Source: the linked config, read on 2026-12-31, unless a row says otherwise. The 
 | M5Stack ATOM Lite | Button GPIO39, RGB LED GPIO27, IR GPIO12, Grove GPIO26 and GPIO32. Power 5 V | [M5Stack](https://docs.m5stack.com/en/core/ATOM%20Lite), 2026-12-31 |
 | M5Stack ATOMIC CANBus Base (CA-IS3050G) | On the ATOM Lite: TX GPIO22, RX GPIO19. The tutorial's GPIO5 and GPIO6 are for the AtomS3 | [M5Stack UiFlow](https://docs.m5stack.com/en/uiflow/blockly/atomic_base/can), 2026-12-31 |
 | M5Stack ATOMIC CANBus Base | Terminals: H, L, not used, G. Isolated, no 120 Ω resistor inside, up to 1 Mbit/s | [M5Stack tutorial](https://docs.m5stack.com/ja/arduino/projects/atomic/atomic_can_base), 2026-12-31 |
+| M5Stack ATOMIC RS485 Base (SP3485EE) | We own one. On the ATOM Lite: TX GPIO22, RX GPIO19 — the **same pins and base slot as the CANBus Base**, so use one base or the other, not both at once. 4-pin VH-3.96 A/B port, no built-in 120 Ω terminator, built-in DC/DC. Direction control looks automatic (no DE GPIO listed) — confirm before relying | [M5Stack](https://docs.m5stack.com/en/atom/Atomic%20RS485%20Base), [SKU A131](https://docs.m5stack.com/en/products/sku/A131), 2027-01-01 |
 | CAN bus pins, highest rating | CA-IS3050G: -40 to 40 V. SN65HVD230: -4 to 16 V | Datasheets, 2026-12-31 |
 | ESP32, S2, S3, C3 | In listen-only CAN mode the chip can still disturb the bus on errors. ESP-IDF has a fix, on by default (`TWAI_ERRATA_FIX_LISTEN_ONLY_DOM`). The C6 is not on that list | ESP-IDF 5.5, `Kconfig.twai` |
 

@@ -149,13 +149,16 @@ For monitoring (floor, doors, faults), separate from the lock.
 | --- | --- | --- | --- |
 | A | MQTT from the LKDS block | Documented, no wiring in the cabinet, the block is already there | Needs its operator to turn MQTT on, and firmware that has it |
 | B | Listen to STEP CAN0 | Independent, all car and hall traffic | Protocol unknown, has to be decoded. Wiring in the cabinet |
-| C | RS485 port of the AS380S for monitoring | Meant for monitoring, separate from the control bus | Protocol not published. Depends on the board version |
+| C | RS485 port of the AS380S for monitoring (JP3 `485A+`/`485B-`, **empty on unit A** — a free port to tap, reconfirmed by photo 2027-01-01) | Meant for monitoring, separate from the control bus | **Monitoring only — not a control or lock path.** Protocol not published, depends on the board version |
 | D | CAN1 with parameter `F77` = 1, "remote intelligent diagnostics" | The controller sends data by itself, meant for remote monitoring | What it sends is not described. A changed setting in the controller. On unit A CAN1 is in use, probably by another elevator, and the effect on it is unknown |
 | E | LKDS adapter ModBUS TCP/RTU on the CAN bus of the block. Also **blocks and unblocks calls**: this is [route 3](LKDS_Lock.md) | Documented. Ethernet, no work in the STEP cabinet, can shed several elevators from one place | The adapter has to be bought. 🔴 Block/unblock not confirmed for our controller. Work on the live dispatch bus |
 
 🔴 `F77` is only an idea to ask the technician or STEP about. Nobody changes it for a test.
 
 Suggestion: A first. Keep B (the [CAN listen device](ESP32_Lock.md#can-listen-and-discovery)) for what A cannot give, or if the operator refuses.
+
+> [!IMPORTANT]
+> **RS485 cannot control or lock the elevator, so it does not replace CAN for control.** On the AS380S both the RS485 port (JP3) and the CAN buses are **monitoring / read** interfaces for us — CAN (Way B) is a listen-only tap for floor and doors, and RS485 (Way C) is a status port whose protocol is unpublished. RS485 could at most be an *alternative to CAN for reading status*, nothing more. The lock stays the `X16` dry contact ([route 1](ESP32_Lock.md)); transmitting commands on the STEP CAN was ruled out as unsafe. That JP3 is empty is convenient for a future monitoring tap, but it does not make RS485 a control path. Whether the port accepts any command at all is part of gap #19 — to confirm with STEP.
 
 ## Decisions
 
@@ -372,7 +375,7 @@ Rechecked 2026-12-31 against the manuals, the LKDS documents and the config. Ans
 | 16 | Wiring diagram. Purpose of `KMZ` and `KAY`, colour of the `KAP` light, what the black adapter feeds | Nothing | Visit part 1 |
 | 17 | Router: which port is WAN, where the four cables go, DHCP list | Network part | Visit part 1 |
 | 18 | How the LKDS error fields map to STEP fault codes, and which fields our block fills in | Fault sensor | First real MQTT data |
-| 19 | Protocol of the RS485 port, what `F77` = 1 sends | Ways C and D | Ask STEP or the technician |
+| 19 | Protocol of the RS485 port, what `F77` = 1 sends, and whether it accepts any command (not just monitoring) | Ways C and D; rules out RS485 as a control path | Ask STEP or the technician |
 | 20 | Board name (V2.0 shows `AS.T029`) | Nothing, the terminals match V2.0 | Only if the technician opens the cover |
 | 21 | Is there a 120 Ω resistor on the user's SN65HVD230 board | Final device | Multimeter, at home |
 | 23 | Is `X16` free on unit A, and the present values of `F09`, `F26`, `F124`, `F163` | 🔴 The lock | The [2027-01-01 photo](wiring_preview.html) shows JP9 densely wired, so pin 05 is likely used — technician confirms pin 05 and reads the values |

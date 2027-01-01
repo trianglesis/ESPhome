@@ -63,7 +63,7 @@ Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal
 | JP1 01, 02, 03 | CAN0: `GND`, `CANH0`, `CANL0` | Connected. 02 green, 03 blue, as V2.0 gives for CANH and CANL. 01 blue |
 | JP1 04 | `ADDMODE` | Empty |
 | JP2 01, 02, 03 | CAN1: `GND`, `CANH1`, `CANL1` | Connected: yellow, green, blue. So the parallel or group bus is wired, probably to another elevator |
-| JP3 01 to 04 | CAN1 / RS485. V2.0 lists only 3 terminals | Empty |
+| JP3 01 to 04 | CAN1 / RS485 (`485A+`, `485B-`). V2.0 lists only 3 terminals | **Empty** — reconfirmed on the close photo, 2027-01-01 (zoom of [unit-a-controller.jpg](unit-a-controller.jpg): JP1, JP2, JP4, JP5 wired, JP3 slots open) |
 | 🔴 JP4 01 to 07 | 110 V AC safety and door lock circuit | Connected, right next to JP3 |
 | 🔴 JP5 01 to 05 | High voltage: brake and main contactor | Connected |
 | JP11 01 to 03 | Analog load input | Empty |
@@ -140,7 +140,7 @@ V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding 
 | CAN0: car and hall calls | V2.0: JP1. 1 `GND`, 2 `CANH0`, 3 `CANL0`, 4 `ADDMODE` (hall call address learning) | V2.0, table 4.2 |
 | CAN1: parallel and group control | V2.0: JP2. 1 `GND`, 2 `CANH1`, 3 `CANL1`. JP3 is the same, also marked 485A+ and 485B- | V2.0, table 4.2 |
 | JP4 | AS380S V2.0: 110 V AC safety and door lock circuit. AS380: CAN0 | V2.0, table 4.2; AS380 V3.0 |
-| RS485 | V1.00: own port `GND`, `RDA`, `RDB` for community monitoring and IoT. V2.0: only the 485A+ and 485B- marks on JP3 | V1.00 and V2.0, table 4.2 |
+| RS485 | A **monitoring** port (read), **not a control or lock path**. V1.00: own port `GND`, `RDA`, `RDB` for community monitoring and IoT. V2.0: only the `485A+` and `485B-` marks on JP3 (empty on unit A). Protocol not published (gap #19) | V1.00 and V2.0, table 4.2 |
 | F44 | Address for monitoring by a PC, 255 = no monitoring | V2.0; AS380 V2.12 |
 | F77 | "Remote intelligent diagnostics enables CAN2 active transmission", 0 or 1, factory setting 0. What it sends is not described. "CAN2" is the port with TXA1+ and TXA1-, so CAN1 in the terminal table. Not in V1.00 | V2.0, pages 43 and 88 |
 | F187 | Which value the start screen shows. AS380 V2.12: 0 number of runs, 2 fault counter of the car and hall CAN, 3 fault counter of the parallel or group CAN. 0 = good, 96 = big problem. AS380S has the same parameter, but its manuals don't list the values | AS380 V2.12; V1.00, page 45; V2.0, chapter 6 |
