@@ -272,6 +272,8 @@ None to copy for this visit. The ATOM is connected only in [Going live](ESP32_Lo
 | 9 | Screenshots while calling | Connector | At rest, then with a hall call, a car call and a moving car. Shows how busy the bus is |
 | 10 | 🔴 End | Cabinet | Power off. The technician removes the wires, or insulates and fixes the free end and agrees that it stays. Then normal service, and `F187` = 2 again if it was used |
 
+**Frame capture (optional, stronger than the ESP USB log):** instead of — or alongside — the ATOM, a laptop with the [UTC-T01 USB-CAN adapter](../ESPHome-tech.md#usb-to-can-adapter-utc-t01) can log CAN0 at full bus load with timestamps (SavvyCAN / python-can), so it needs no Wi-Fi or socket at the cabinet. 🔴 Set its DIP to `0R`, and enable and **verify listen-only** first (gap #33). It reads 11-bit IDs for sure; 29-bit is to confirm (gap #34), so keep the ATOM for ID-width.
+
 **Undo:** the technician removes the three wires. No setting is changed.
 **Not to do:** port scans of the LKDS block, a factory reset, a firmware update, a computer on its `Mini USB`, unplugging `DB1`.
 **Afterwards:** give Claude the photos, videos, screenshots and values. Private values go to the secrets, the rest to [Elevator](Elevator.md), and the bit rate into the config.
@@ -388,3 +390,5 @@ Rechecked 2026-12-31 against the manuals, the LKDS documents and the config. Ans
 | 30 | Has the elevator really obeyed | Trust in the function | An output of the controller, or the status from the LKDS block or CAN. Later |
 | 31 | The whole LKDS lock route: does the controller obey block/unblock, does the adapter need the block's key, price | The second route | [LKDS_Lock.md](LKDS_Lock.md#gaps), test with the adapter |
 | 32 | Full V2.0 digital I/O map of `JP6`–`JP9` (X inputs / Y outputs) beyond CAN0/CAN1/RS485 and the known `X0`/`X1`/`X15`/`X16`, and what `JP6`, `JP7`, `JP10` carry on unit A | A complete terminal reference; knowing which terminals are safe to probe with the FNIRSI | V2.0 table 4.2 (manual in `elevator_docs_path`), or the technician reads them / opens the cover |
+| 33 | Does the `UTC-T01` USB-CAN adapter have a true listen-only / silent mode | 🔴 Using it on the live elevator bus safely | Bench test: open in listen-only, confirm it never ACKs or sends error frames. If unsure, use the ESP32 `esp32_can` `LISTENONLY` |
+| 34 | Does the `UTC-T01` receive 29-bit extended IDs (datasheet says CAN 2.0A / 11-bit only) | ID-width discovery with the adapter | Bench test against a 29-bit source; otherwise use the ESP32 TWAI, which does both |

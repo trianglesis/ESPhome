@@ -67,6 +67,25 @@ Source: [maker's manual](https://cdn.shopify.com/s/files/1/0694/8310/2426/files/
 - 1X loads the signal with 100 to 300 pF, 10X with 10 to 30 pF. Use 10X on a bus, and set 10X on the probe **and** the screen.
 - The automatic multimeter mode doesn't work below 0.7 V ([Elektor](https://www.elektormagazine.com/review/fnirsi-2c23t-oscilloscope-multimeter-generator), tested on the sister model 2C23T). Choose DC volts or ohms by hand.
 
+### USB-to-CAN adapter (UTC-T01)
+
+USB-to-CAN dongle (user, 2027-01-01), for laptop-based CAN capture and analysis. STM32-based, ships as a PCAN-USB device; can be re-flashed to SLCAN or candlelight/gs_usb.
+
+| | UTC-T01 |
+| --- | --- |
+| Protocol | CAN 2.0A (standard, 11-bit IDs) per the datasheet; 29-bit support **to confirm** (gap #34) |
+| Bit rate | 5 kbps–1 Mbps, custom |
+| Terminals | 3-pin screw: `CANH`, `CANL`, `GND` |
+| DIP switch | `120R` / `0R` / `BOOT` — switchable 120 Ω terminator; `BOOT` for flashing |
+| LEDs | PWR, TXD, RXD |
+| Host software | PCAN-View / PCAN-Explorer / TS-Master (PCAN firmware); SavvyCAN / python-can / SocketCAN (SLCAN or candlelight) |
+
+Source: device datasheet `USB-To-CAN.pdf` (user's file, not in the repo), read 2027-01-01.
+
+- 🔴 **Set the DIP to `0R`** on the STEP bus — it already has its two 120 Ω (~60 Ω measured). `120R` would add a third terminator.
+- 🔴 **Listen-only / silent mode must be enabled and verified** (silence test on a bench bus) before touching the live elevator bus — a CAN node ACKs frames and sends error frames on a wrong bit rate. Not guaranteed on this clone (gap #33). If unsure, use the ESP32 `esp32_can` `LISTENONLY` instead.
+- Complements the ESP32 ATOM: the adapter is the discovery/capture tool on a laptop (no ESPHome or Wi-Fi needed at the cabinet); the ATOM stays the permanent Home Assistant monitor, and handles 29-bit IDs.
+
 ## Other devices
 
 - STEP AS380S elevator and LKDS lift block: [facts](elevator-esp-can/Elevator.md)
