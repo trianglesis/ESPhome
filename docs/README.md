@@ -42,7 +42,7 @@ Doc:
 
 - [ESP32 starter kit](starter-kit/README.md)
 - [Water meters, wired M-Bus](water-meters/Water-Meters_Plan.md)
-- [Elevator CAN discovery](elevator-esp-can/Elevator_ESP_CAN_Plan.md)
+- [Elevator (main doc and routes)](elevator-esp-can/Elevator.md)
 - [ESPHome at WSL](esphome_from_wsl.md)
 - [EASUN solar inverter with ESPHome ESP32 to HomeAssistant](Inverter/inverter.md)
 - [eightree smart plug et20](eightree_tuya_smart_socket_metering/eightree_tuya.md)

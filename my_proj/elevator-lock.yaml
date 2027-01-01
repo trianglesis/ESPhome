@@ -1,6 +1,6 @@
 # Elevator lock: takes unit A out of service while the building runs on the generator.
 # Board: M5Stack ATOM Lite. Final board not decided yet.
-# Design, wiring and safety rules: docs/elevator-esp-can/Elevator_ESP_CAN_Plan.md
+# Design, wiring and safety rules: docs/elevator-esp-can/ESP32_Lock.md
 #
 # Relay closed = out of service. Relay open, ESP off or broken = normal service.
 # Never on the elevator for firefighters. Not tested on an elevator.

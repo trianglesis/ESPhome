@@ -1,6 +1,6 @@
 # Logic of the elevator lock: takes an elevator out of service while the building runs on the generator.
 # Not a device: included by elevator-lock.yaml and by the test examples_dummy/elevator-lock-test.yaml
-# Design and rules: docs/elevator-esp-can/Elevator_ESP_CAN_Plan.md
+# Design and rules: docs/elevator-esp-can/ESP32_Lock.md
 #
 # The including config must provide:
 #   binary_sensor "generator_input": on = the load is on the generator

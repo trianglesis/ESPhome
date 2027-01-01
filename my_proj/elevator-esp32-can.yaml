@@ -1,7 +1,7 @@
 # Elevator CAN discovery device (PoC). LISTEN ONLY: it never transmits on the bus.
 # Board: M5Stack ATOM Lite (ESP32-PICO-D4) + M5Stack ATOMIC CANBus Base (CA-IS3050G, isolated)
 # Elevator: STEP AS380S
-# Plan, wiring and safety rules: docs/elevator-esp-can/Elevator_ESP_CAN_Plan.md
+# Plan, wiring and safety rules: docs/elevator-esp-can/ESP32_Lock.md
 
 substitutions:
   name: elevator-esp32-can

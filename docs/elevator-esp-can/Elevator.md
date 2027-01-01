@@ -1,10 +1,25 @@
-# Elevator: technical facts
+# Elevator: main doc and facts
 
-The one place for facts about the elevator and the devices connected to it. Stable facts only: decisions, steps and what is still to confirm are in the [plan](Elevator_ESP_CAN_Plan.md).
+The **main hub** for the elevator project: it links each route, and it holds the one place for facts (terminals, voltages, LKDS data, sources). Plans, steps and open items live in the linked docs. Stable facts only here; decisions, steps and what is still to confirm are in the [shared plan](Elevator_Plan.md).
+
+## Documents and routes by priority
+
+The goal is to take the extra elevators out of service on generator power. Three routes, in priority order (full comparison and why: [Elevator_Plan.md](Elevator_Plan.md#routes-and-priority)).
+
+| Priority | Path | Doc | In short |
+| --- | --- | --- | --- |
+| **1** | ESP lock on `X16` | [ESP32_Lock.md](ESP32_Lock.md) | ESP closes a dry contact on the backup-power input; also listens on CAN. **Main route** |
+| 2 | Direct contact on `X16` | [Relay_Lock.md](Relay_Lock.md) | Transfer-switch contact on the same input, no ESP. Fallback |
+| 3 | LKDS Modbus adapter | [LKDS_Lock.md](LKDS_Lock.md) | Block/unblock calls through the LKDS block. Approved, adapter to buy |
+| — | Shared plan | [Elevator_Plan.md](Elevator_Plan.md) | Route ranking, safety, the visit, measurement, decisions, tracker, tests, gaps |
+| — | Facts | this page | Terminals, voltages, LKDS block, router, sources |
+| — | LKDS MQTT | [LKDS_MQTT.md](LKDS_MQTT.md) | MQTT data fields and draft sensors |
+| — | LKDS software | [software.md](software.md) | LKDS PC tools, the `АМБ` Modbus adapter and its config utility |
+| — | Wiring preview | [wiring_preview.html](wiring_preview.html) | Diagrams and the marked photos of the controller and the block |
 
 ## System overview
 
-What is installed today (only existing links; the planned ESP and Modbus adapter are in the [plan](Elevator_ESP_CAN_Plan.md#routes-and-priority)).
+What is installed today (only existing links; the planned ESP and Modbus adapter are in the [shared plan](Elevator_Plan.md#routes-and-priority)).
 
 ```mermaid
 flowchart LR
@@ -232,7 +247,9 @@ The only documented way to send commands to the elevator through the LKDS block,
 | ⚠️ Support | The LKDS document marks every block/unblock command with "the list of lift controllers that support these commands is **significantly limited**". Not confirmed for the STEP AS380S |
 | Commands to CAN devices | A separate register at each device's offset `+0x0F`: `0x01` restart, `0x04`/`0x05` output off/on, and so on. Not the lift itself |
 
-**Power-off when the dispatcher is lost** (LKDS manual, read 2026-12-31): the block can switch the elevator off when it loses the dispatcher. **By default this is not active.** Our setting is not known.
+#### Power-off when the dispatcher is lost
+
+(LKDS manual, read 2026-12-31): the block can switch the elevator off when it loses the dispatcher. **By default this is not active.** Our setting is not known.
 
 | Detail | Value |
 | --- | --- |

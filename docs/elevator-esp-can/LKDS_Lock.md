@@ -1,8 +1,8 @@
 # LKDS route: lock an elevator on generator power
 
-**Status 2027-01-01: idea and plan only. Nothing is bought, connected or tested. No command is confirmed on our block or controller.**
+**Status 2027-01-01: approved as the second route (user, Q21). The `АМБ` adapter is to be bought (Q22). Nothing is connected or tested yet; no command is confirmed on our block or controller. The STEP `X16` input stays the first choice.**
 
-A second way to reach the [main goal](Elevator_ESP_CAN_Plan.md#out-of-service-on-generator-power): in a blackout, take the unused elevators out of service so the generator can run the rest to the end and nobody is trapped. The [first way](Elevator_ESP_CAN_Plan.md#out-of-service-on-generator-power) uses the STEP controller's own backup-power input. This way goes through the **LKDS lift block** that is already installed.
+A second way to reach the [main goal](Elevator_Plan.md#goal): in a blackout, take the unused elevators out of service so the generator can run the rest to the end and nobody is trapped. The [first way](ESP32_Lock.md) uses the STEP controller's own backup-power input. This way goes through the **LKDS lift block** that is already installed. Ranked [route 3](Elevator_Plan.md#routes-and-priority).
 
 The facts are in [Elevator.md](Elevator.md#control-over-the-modbus-adapter). The MQTT data of the block is in [LKDS_MQTT.md](LKDS_MQTT.md).
 
@@ -27,14 +27,14 @@ The LKDS block can **block a call**: the elevator then doesn't register that cal
 ```
 
 > [!TIP]
-> This is route 3 in the shared wiring preview: **[preview_wiring.png](preview_wiring.png)** (interactive: [wiring_preview.html](wiring_preview.html), mermaid source in the [plan](Elevator_ESP_CAN_Plan.md#connection-diagrams)).
+> This is route 3 in the shared wiring preview: **[preview_wiring.png](preview_wiring.png)** (interactive: [wiring_preview.html](wiring_preview.html), mermaid source in the [shared plan](Elevator_Plan.md#connection-diagrams)).
 
 | On the generator | Our controller sends | The elevator |
 | --- | --- | --- |
 | Blackout starts | Block all calls on the extra elevators | Finishes its trip, lets people out, then takes no new calls |
 | Grid back | Unblock all calls | Works normally again |
 
-The decision logic is the same as the [ESP lock](Elevator_ESP_CAN_Plan.md#what-the-esp-does): a steady "on generator" signal, delays, a manual override, and fail-safe (if our controller dies, nothing stays blocked longer than it should).
+The decision logic is the same as the [ESP lock](ESP32_Lock.md#what-the-esp-does): a steady "on generator" signal, delays, a manual override, and fail-safe (if our controller dies, nothing stays blocked longer than it should).
 
 ## Does the network we have help?
 
@@ -45,7 +45,7 @@ We have a wired network into the LKDS system (the [router](Elevator.md#router)).
 | Block Ethernet `U2` (MQTT) | Status data, read-only | No |
 | Adapter Ethernet `U2` (Modbus TCP), after the adapter is installed | Read status and block/unblock | Yes, if the controller obeys |
 
-So in the [route ranking](Elevator_ESP_CAN_Plan.md#routes-and-priority) this is route 3, below the STEP input, even though the network is already there.
+So in the [route ranking](Elevator_Plan.md#routes-and-priority) this is route 3, below the STEP input, even though the network is already there.
 
 ## What it needs
 
@@ -75,7 +75,7 @@ From the LKDS Modbus document, read 2027-01-01. Details and register addresses: 
 🔴 An elevator carries people. These hold for every step.
 
 1. **Never block a call on an elevator with a command already registered until the car has finished it, reached a floor and opened the doors.** Shed only idle elevators, or wait for the trip to end.
-2. **Never block the elevator kept for firefighters and evacuation** ([the other one](Elevator_ESP_CAN_Plan.md), the user, 2027-01-01).
+2. **Never block the elevator kept for firefighters and evacuation** ([the other one](Elevator_Plan.md#goal), the user, 2027-01-01).
 3. **Fail open:** if our controller, its network or its power fails, no call stays blocked. Losing the blackout signal means unblock, not block.
 4. **Reversible and visible:** every block is logged, and the manager can unblock everything from Home Assistant at once.
 5. **Read back `0x0080`–`0x0093`** after each command, and show in Home Assistant what is really blocked. A command that isn't supported fails silently otherwise.
@@ -121,9 +121,9 @@ They are not exclusive. The STEP input is the safer first choice; this LKDS rout
 | --- | --- | --- | --- |
 | 1 | Read the LKDS command and register documents | ✅ | 2027-01-01 |
 | 2 | Catalogue the downloaded software | ✅ | 2027-01-01 |
-| 3 | Owner's decision: is this route wanted beside the STEP one | 📝 | |
+| 3 | Owner's decision: is this route wanted beside the STEP one | ✅ Yes (user) | 2027-01-01 |
 | 4 | Confirm the STEP AS380S accepts block/unblock through our block | 📝 | |
-| 5 | Get the `АМБ` adapter | 📝 | |
+| 5 | Get the `АМБ` adapter | 📝 Approved to buy; price and order from LKDS | 2027-01-01 |
 | 6 | Bench test: adapter + block + one elevator, read status over Modbus | 📝 | |
 | 7 | Block one floor, read it back, unblock. Then all calls | 📝 | |
 | 8 | Tie it to the blackout signal and the manual override | 📝 | |
@@ -141,7 +141,7 @@ Nothing tested. No hardware, no adapter, the commands not confirmed.
 | 2 | Does the adapter need the block's key to join the CAN bus | Whether we can add it without the operator | Ask LKDS, or try on the bench |
 | 3 | Does blocking a call ever stop a car mid-trip, or only refuse new calls | 🔴 Safety | Test, watch the car |
 | 4 | Price and delivery of the `АМБ` adapter | Cost | Ask LKDS |
-| 5 | Is the block's CAN bus reachable at `XP5`, and is there a 9–24 V supply there | Connecting the adapter | Photo at the visit, [part 1](Elevator_ESP_CAN_Plan.md#next-visit) |
+| 5 | Is the block's CAN bus reachable at `XP5`, and is there a 9–24 V supply there | Connecting the adapter | Photo at the visit, [part 1](Elevator_Plan.md#next-visit) |
 | 6 | Which elevators share one block or one CAN bus | How many adapters | The visit, and the maintenance company |
 | 7 | Does the dispatcher keep working with our adapter on the bus | Not breaking what works | LKDS, and watch after connecting |
 

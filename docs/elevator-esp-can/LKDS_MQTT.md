@@ -1,6 +1,6 @@
 # LKDS lift block: MQTT data
 
-**Status 2026-12-31: draft.** Written from the LKDS documents. Nothing is connected, MQTT is not turned on in our block. The [plan](Elevator_ESP_CAN_Plan.md) has the steps, [Elevator.md](Elevator.md) the facts about the block. Draft sensors: [ha_elevator_mqtt.yaml](ha_elevator_mqtt.yaml).
+**Status 2026-12-31: draft.** Written from the LKDS documents. Nothing is connected, MQTT is not turned on in our block. The [shared plan](Elevator_Plan.md) has the steps, [Elevator.md](Elevator.md) the facts about the block. Draft sensors: [ha_elevator_mqtt.yaml](ha_elevator_mqtt.yaml).
 
 ## Settings in the block
 
