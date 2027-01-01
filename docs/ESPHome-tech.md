@@ -86,6 +86,35 @@ Source: device datasheet `USB-To-CAN.pdf` (user's file, not in the repo), read 2
 - 🔴 **Listen-only / silent mode must be enabled and verified** (silence test on a bench bus) before touching the live elevator bus — a CAN node ACKs frames and sends error frames on a wrong bit rate. Not guaranteed on this clone (gap #33). If unsure, use the ESP32 `esp32_can` `LISTENONLY` instead.
 - Complements the ESP32 ATOM: the adapter is the discovery/capture tool on a laptop (no ESPHome or Wi-Fi needed at the cabinet); the ATOM stays the permanent Home Assistant monitor, and handles 29-bit IDs.
 
+### CAN / network debug environment (kali-linux WSL2)
+
+The `kali-linux` WSL2 distro is the project's environment for passive CAN and network analysis (verified 2027-01-01). Run commands with `wsl.exe -d kali-linux -- <command>`. Policy, uses and limits are in [`AGENTS.md`](../AGENTS.md); this is the verified inventory.
+
+**Project venv:** `/home/user/esphome-experiments/venv` (Python 3.14.7). Activate: `source /home/user/esphome-experiments/venv/bin/activate`. Pinned in `/home/user/esphome-experiments/requirements.txt`.
+
+| Package | Version | For |
+| --- | --- | --- |
+| `python-can` | 4.7.0 | CAN bus access; backends `slcan`, `socketcan`, `gs_usb`, `serial`, `pcan` all available |
+| `cantools` | 46.0.0 | DBC parsing, frame decode |
+| `can-isotp` | 2.0.7 | ISO-TP (multi-frame) |
+| `pyserial` | 3.5 | serial backend for SLCAN dongles |
+| `scapy` | 2.8.0 | packet crafting/analysis, pcap reading |
+| `pyshark` | 0.6 | Python wrapper over `tshark` for pcap analysis |
+
+| Environment | Status (2027-01-01) |
+| --- | --- |
+| WSL | WSL2, kernel `6.18.33.2-microsoft-standard-WSL2` |
+| SocketCAN kernel modules | `can`, `can-raw`, `can-bcm`, `can-isotp`, `can-dev`, `slcan`, `vcan`, `gs_usb`, `peak_usb`, `ucan` — all present |
+| CAN tools (system) | `can-utils 2023.03`: `candump`, `cansniffer`, `cangen`, `cansend`, `slcand` |
+| Network tools (system) | `tcpdump 4.99.6`, `tshark`/`wireshark 4.6.6`, `dumpcap`, `tcpreplay` |
+| USB passthrough | `usbipd-win 5.3.0` on the Windows side |
+| Windows drives | `/mnt/c`, `/mnt/d` mounted — existing captures readable directly |
+
+- `sudo` is needed for `ip link` / `modprobe` (bringing up `can0`, loading `vcan`).
+- kali is **not** the default WSL distro — attach the UTC-T01 with `usbipd attach --wsl --distribution kali-linux`. The `usbip` client may need installing in kali.
+- Best for **offline analysis** (decode saved CAN logs; open LKDS captures in `tshark`/`wireshark`) and **bench CAN** with the UTC-T01 via `slcand` or `vcan` replay. **Not** for live LAN sniffing at the cabinet — WSL2 NAT doesn't see the physical LAN; capture there with Windows Wireshark, then analyse in kali.
+- Passive, read-only only, as the [`AGENTS.md`](../AGENTS.md) guardrails require. The UTC-T01 safety rules above (DIP `0R`, verified listen-only) apply here too.
+
 ## Other devices
 
 - STEP AS380S elevator and LKDS lift block: [facts](elevator-esp-can/Elevator.md)

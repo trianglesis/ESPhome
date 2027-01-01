@@ -11,6 +11,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
   - `constructions/`: drafts and older builds; `examples_dummy/`: examples and tests.
   - `my_components/`: local external components, empty for now.
 - `venv/`: ESPHome on Windows, gitignored. Fallback in WSL: `source /home/user/esphome-experiments/env.sh`. Don't use `/home/user/esphome`, it belongs to the HomeAssistant project.
+- `kali-linux` (WSL2): allowed environment for debug/discovery of CAN and network signals (passive capture/decode only). Project venv at `/home/user/esphome-experiments/venv` (activate: `source /home/user/esphome-experiments/venv/bin/activate`) — an allowed path for project tasks. Verified tools, the venv contents and caveats are in [`docs/ESPHome-tech.md`](docs/ESPHome-tech.md#can--network-debug-environment-kali-linux-wsl2); uses and limits are in `AGENTS.md`.
 - `backups/`: originals before changes, gitignored.
 - `docs/ESPHome-tech.md`: inventory of boards and pins.
 - `docs/project/`: `Status.md`, the project plan: decisions, open questions, validation results and the tracker. Active.

@@ -15,9 +15,20 @@ These rules apply to any automated agent working in this repo, in addition to ev
 
 ### 2. Declare every out-of-scope path before touching it
 
-- **In scope, no need to ask:** the project directory itself and the paths named in this file — the `docs/` tree, the configs in `my_proj/`, and the manuals, PDFs and captures those docs reference.
+- **In scope, no need to ask:** the project directory itself and the paths named in this file — the `docs/` tree, the configs in `my_proj/`, and the manuals, PDFs and captures those docs reference. Also the Kali project working dir and venv at `/home/user/esphome-experiments/` (see section 3).
 - **Out of scope:** anything else — other folders on the machine, home directories, system paths, temp dirs, external or network drives, and any file given by an absolute path that is not already listed here.
 - 🔴 Before reading, writing or running **anything at an out-of-scope path**, STOP. Show the user the exact full path and why you need it, and wait for approval. An approval counts once, for that path and that action only.
+
+### 3. Kali Linux (WSL2) — allowed environment for debug/discovery
+
+- The `kali-linux` WSL2 distro (Kali GNU/Linux Rolling) is an **allowed environment** for **debug and discovery of CAN and network signals** in this project. Run it with `wsl.exe -d kali-linux -- <command>`.
+- Passive, read-only analysis only: capture and decode. It must not change the elevator, the router, the LKDS block or any live device.
+- **Project venv (allowed path):** `/home/user/esphome-experiments/venv` — activate with `source /home/user/esphome-experiments/venv/bin/activate`. Holds `python-can`, `cantools`, `can-isotp`, `pyserial`, `scapy`, `pyshark`; pinned in `/home/user/esphome-experiments/requirements.txt`. This dir is in scope (section 2), no need to ask to read or run it.
+- Verified present (2027-01-01): `can-utils` (`candump`, `cansniffer`, `cangen`, `cansend`, `slcand`), `tshark`/`wireshark`, `tcpdump`, `dumpcap`, `tcpreplay`, `socat`, `minicom`; SocketCAN kernel modules (`slcan`, `vcan`, `gs_usb`, `peak_usb`, `can-isotp`, …); `usbipd-win` on the Windows side for USB passthrough. Full inventory and caveats: [`docs/ESPHome-tech.md`](docs/ESPHome-tech.md#can--network-debug-environment-kali-linux-wsl2).
+- Caveats: `sudo` is needed for `ip link` / `modprobe`; kali is not the default distro, so attach USB with `usbipd attach --wsl --distribution kali-linux`; live LAN sniffing at the cabinet is not possible from WSL2 (NAT) — capture with Windows Wireshark, analyse in kali.
+- Uses: CAN capture/decode with a USB-CAN adapter (`can-utils` / `python-can`, listen-only); LAN discovery and finding the LKDS block by MAC (`arp-scan`, `netdiscover`); capture/debug MQTT (`tshark`, `paho-mqtt`, `mosquitto_sub`); Modbus to the `АМБ` adapter (`pymodbus`); serial taps (`socat`, `minicom`).
+- 🔴 Off limits: `nmap` against the LKDS block (the docs forbid port scans of it), and `macchanger` / `bettercap` (identity/MITM tools, not for a life-safety network).
+- Installing packages into Kali outside the project venv is a change outside the repo: ask first (exact packages and the command). Installing into the project venv above is in scope.
 
 ## Layout
 
