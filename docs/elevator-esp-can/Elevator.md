@@ -168,6 +168,9 @@ Functions of the controller that take the elevator out of service in an orderly 
 
 **We have one**, seen on two photos by the user, received 2026-12-31. It reads **unit A**, see [the DB1 cable](#unit-a-in-detail).
 
+> [!NOTE]
+> A marked photo of the block's connectors (2027-01-01) is in [wiring_preview.html](wiring_preview.html) ([image](lkds-block-marked.jpg)): **1** `XP2` serial DB9 to the controller · **2** `U2` Ethernet (MQTT, read-only) · **3** `XP3` small 2-pin (drives the contactor-switch module) · **4** `XP5` the block's own CAN bus (where the `АМБ` adapter would tap) · **5** `XP4` 11-pin, pins 1–3 battery jumper. Connector IDs confirm on the LKDS LB7.2 manual (p. 17).
+
 | Our block | Value | Source |
 | --- | --- | --- |
 | Model | Lift block 7.2 "iAStar", `ЛНГС.465213.270-48`, made 12/2021 | Label |

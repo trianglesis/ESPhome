@@ -193,14 +193,22 @@
     <figure><img src="detail-jp9.jpg" alt="JP9 close-up"><figcaption><b>2 · JP9</b> — X16 is pin 05. The strip is densely wired (tags JP9.1–JP9.11): verify the pin before using it.</figcaption></figure>
   </div>
 
-  <h2>LKDS block connectors (from the 2027-01-01 photo)</h2>
-  <div class="strip">
-    <div class="pin"><div class="n">XP2</div><div class="s">DB9 → STEP</div></div>
-    <div class="pin net"><div class="n">U2</div><div class="s">Ethernet (MQTT, read-only)</div></div>
-    <div class="pin used"><div class="n">XP5</div><div class="s">CAN — tap the АМБ here</div></div>
-    <div class="pin batt"><div class="n">XP4 1–3</div><div class="s">battery jumper</div></div>
+  <h2>LKDS block connectors — marked (2027-01-01)</h2>
+  <p class="note" style="margin-bottom:10px">The installed lift block (route 3). <span class="warn">Connector IDs read from the photo and the LKDS LB7.2 manual (p. 17) — confirm on the block before any work.</span></p>
+  <div class="board">
+    <figure>
+      <a href="lkds-block-marked.jpg"><img src="lkds-block-marked.jpg" alt="LKDS block with marked connectors"></a>
+      <figcaption>Clean photo: <a href="lkds-block.jpg">lkds-block.jpg</a> · EXIF stripped, downscaled.</figcaption>
+    </figure>
+    <ul class="key">
+      <li><span class="b s">1</span><span><b>XP2 — serial (DB9) to the STEP controller.</b> The white cable that reaches the controller's DB1. 🔴 In use — do not unplug.</span></li>
+      <li><span class="b" style="background:#0a7ea4">2</span><span><b>U2 — Ethernet.</b> MQTT data, <b>read-only</b>. Sits on the building router; this is not a lock path.</span></li>
+      <li><span class="b" style="background:#d97706">3</span><span><b>XP3 — small 2-pin terminal.</b> Our notes: drives the module that switches the elevator's contactor (`ВКЛ.ЛИФТ`). 🔴 Can switch the elevator off — verify its role.</span></li>
+      <li><span class="b g">4</span><span><b>XP5 — the block's own CAN bus (9–24 V).</b> 4-wire: CAN-P · CAN-L · CAN-H · CAN-G. <b>← the АМБ adapter taps here</b>; CAN-P can power it.</span></li>
+      <li><span class="b" style="background:#ea580c">5</span><span><b>XP4 — 11-pin terminal.</b> Pins 1–3 bridged = the battery jumper.</span></li>
+    </ul>
   </div>
-  <p class="note">This is the block itself — <b>no АМБ adapter is installed</b>. XP5 carries 9–24 V (CAN-P) that can power the adapter.</p>
+  <p class="note">This is the block itself — <b>no АМБ adapter is installed</b>. To build route 3 the adapter joins <b>XP5</b> (the CAN bus). See the <a href="Elevator_ESP_CAN_Plan.md#routes-and-priority">route ranking</a>.</p>
 
   <footer>
     Colours are wiring aids, not proof — STEP uses green for CANH and blue for CANL, but the ATOMIC base label swaps them. Go by the terminal number and confirm with a meter.
