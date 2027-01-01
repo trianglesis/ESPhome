@@ -27,6 +27,11 @@ Copy the keys below into `docs/private/secrets.yaml` and fill in your own values
 | `elevator_net_server_2` | Server the device talks to (2) |
 | `elevator_net_router_model` | Router model |
 | `elevator_net_router_ip` | Router local IP |
+| `elevator_net_router_hw_ver` | Router hardware version (`Ver`), from the backplate label |
+| `elevator_net_router_mac` | Router MAC, from the backplate label |
+| `elevator_net_router_sn` | Router serial number |
+| `elevator_net_router_default_ssid` | Router default SSID |
+| `elevator_net_router_default_ssid_password` | Router default wireless password / WPS PIN |
 | `elevator_lkds_mac` | LKDS block MAC, from its label |
 | `elevator_lkds_id` | LKDS block ID, from its label |
 | `elevator_lkds_label` | LKDS block label number |
