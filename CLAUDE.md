@@ -1,5 +1,7 @@
 # ESPHome experiments
 
+> **[`AGENTS.md`](AGENTS.md) mirrors this file** for other agents, with extra guardrails (WSL-only file access; declare out-of-scope paths). Change both together.
+
 ESPHome configs for experiments and new devices, and their docs. Live devices belong to the HomeAssistant project (`HA/esphome`). This repo is public: no credentials, only `!secret`.
 
 ## Layout
