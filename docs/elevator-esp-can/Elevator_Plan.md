@@ -387,3 +387,4 @@ Rechecked 2026-12-31 against the manuals, the LKDS documents and the config. Ans
 | 29 | Which other elevators are to be disabled after unit A | Number of devices | The user, later |
 | 30 | Has the elevator really obeyed | Trust in the function | An output of the controller, or the status from the LKDS block or CAN. Later |
 | 31 | The whole LKDS lock route: does the controller obey block/unblock, does the adapter need the block's key, price | The second route | [LKDS_Lock.md](LKDS_Lock.md#gaps), test with the adapter |
+| 32 | Full V2.0 digital I/O map of `JP6`–`JP9` (X inputs / Y outputs) beyond CAN0/CAN1/RS485 and the known `X0`/`X1`/`X15`/`X16`, and what `JP6`, `JP7`, `JP10` carry on unit A | A complete terminal reference; knowing which terminals are safe to probe with the FNIRSI | V2.0 table 4.2 (manual in `elevator_docs_path`), or the technician reads them / opens the cover |

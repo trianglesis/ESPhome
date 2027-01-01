@@ -66,6 +66,10 @@ Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal
 | JP3 01 to 04 | CAN1 / RS485 (`485A+`, `485B-`). V2.0 lists only 3 terminals | **Empty** — reconfirmed on the close photo, 2027-01-01 (zoom of [unit-a-controller.jpg](unit-a-controller.jpg): JP1, JP2, JP4, JP5 wired, JP3 slots open) |
 | 🔴 JP4 01 to 07 | 110 V AC safety and door lock circuit | Connected, right next to JP3 |
 | 🔴 JP5 01 to 05 | High voltage: brake and main contactor | Connected |
+| JP6, JP7 | Right-side low-voltage I/O strips (X inputs / Y outputs), about 10 and 9 pins. Function map **to confirm** (gap #32) | Connected |
+| JP8 01 to 12 | Left-side low-voltage inputs. `X0`/`X1` inspection on 01, 02; the rest **to confirm** (gap #32) | Connected |
+| JP9 01 to 09 | Left-side low-voltage inputs. 04 `X15` fire return, 05 `X16` backup power; the rest **to confirm** (gap #32) | **Densely wired** |
+| JP10 | V1.00 `DEBUG` port; V2.0 a terminal block | A terminal block, on unit B too |
 | JP11 01 to 03 | Analog load input | Empty |
 | DB1 | 9-pin port. V2.0, figure 4.3: hand-held operator | White cable to the LKDS block, see below |
 

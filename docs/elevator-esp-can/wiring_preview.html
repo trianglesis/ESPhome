@@ -81,6 +81,17 @@
   .details{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
   .details img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
   @media(max-width:820px){.board{grid-template-columns:1fr}}
+  /* reference tables */
+  table.ref{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  table.ref th,table.ref td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.ref th{background:#eef1f4;color:#40474e;font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
+  table.ref tr:last-child td{border-bottom:none}
+  table.ref td.c{color:#97a1aa}
+  .u{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+  .u.y{background:#e6f4ea;color:#1a7f37}.u.n{background:#fdecea;color:#b42318}.u.a{background:#eef1f4;color:#5b6671}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+  .two ul{margin:6px 0 0;padding-left:18px}.two li{font-size:13px;margin:4px 0}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -88,7 +99,7 @@
 
   <h1>Elevator lock — wiring preview</h1>
   <p class="sub">STEP AS380S (unit A) + installed LKDS block · how the three routes connect</p>
-  <div class="status">Preview, 2027-01-01 · nothing is connected yet · source of truth: Elevator_Plan.md</div>
+  <div class="status">Preview, 2027-01-01 · nothing is connected yet · adds a full V2.0 terminal reference and FNIRSI debug points · source of truth: Elevator_Plan.md</div>
 
   <div class="legend">
     <span><span class="sw" style="background:var(--h)"></span>CANH0 (green)</span>
@@ -209,6 +220,109 @@
     </ul>
   </div>
   <p class="note">This is the block itself — <b>no АМБ adapter is installed</b>. To build route 3 the adapter joins <b>XP5</b> (the CAN bus). See the <a href="Elevator_Plan.md#routes-and-priority">route ranking</a>.</p>
+
+  <h2>Full terminal reference — AS380S V2.0 (for information)</h2>
+  <p class="note" style="margin-bottom:6px">Every terminal the manual lists for our board (V2.0, table 4.2), including the ones we never touch. <span class="warn">The V1.00 paper manual numbers these differently — never wire by it.</span> The cover shows only <b>JPx</b> and pin numbers, not signal names: confirm each by meter. Rows marked <b>to confirm</b> are not in our notes yet.</p>
+  <table class="ref">
+    <thead><tr><th>Terminal</th><th>Pins</th><th>Function (V2.0 manual)</th><th>On unit A</th><th>Our use</th></tr></thead>
+    <tbody>
+      <tr><td><b>JP1</b></td><td>4</td><td>CAN0 — car &amp; hall calls. 01 GND · 02 CANH0 · 03 CANL0 · 04 ADDMODE (hall-call address learning)</td><td>Wired</td><td><span class="u y">listen tap</span></td></tr>
+      <tr><td><b>JP2</b></td><td>3</td><td>CAN1 — parallel / group control. 01 GND · 02 CANH1 · 03 CANL1</td><td>Wired (likely a linked elevator)</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP3</b></td><td>4</td><td>CAN1 duplicate / RS485 — marked 485A+ / 485B-. Community monitoring, read only, protocol unpublished</td><td class="c">Empty</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP4</b></td><td>7</td><td>110 V AC safety &amp; door-lock circuit</td><td>Wired</td><td><span class="u n">🔴 never</span></td></tr>
+      <tr><td><b>JP5</b></td><td>5</td><td>High voltage — brake &amp; main contactor</td><td>Wired</td><td><span class="u n">🔴 never</span></td></tr>
+      <tr><td><b>JP6</b></td><td>~10</td><td>Low-voltage digital I/O strip (X inputs / Y outputs). Exact pin map <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP7</b></td><td>~9</td><td>Low-voltage digital I/O strip. Exact pin map <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP8</b></td><td>12</td><td>Low-voltage inputs. Includes X0 / X1 inspection (01, 02). Other pins <b>to confirm (#32)</b></td><td>Wired</td><td><span class="u n">🔴 inspection</span></td></tr>
+      <tr><td><b>JP9</b></td><td>9</td><td>Low-voltage inputs. 04 = X15 fire return · <b>05 = X16 backup power</b>. Other pins <b>to confirm (#32)</b></td><td>Densely wired</td><td><span class="u y">X16 = lock</span></td></tr>
+      <tr><td><b>JP10</b></td><td>—</td><td>A terminal block (V1.00 had a DEBUG port here)</td><td>Terminal block</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>JP11</b></td><td>3</td><td>Analog load / weighing input</td><td class="c">Empty</td><td><span class="u a">—</span></td></tr>
+      <tr><td><b>DB1</b></td><td>DB9</td><td>Hand-held operator port. Used by the LKDS block — crossed RS232 cable ЛНГС.465213.060.610-08</td><td>White cable to LKDS</td><td><span class="u n">🔴 don't unplug</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="two">
+    <div>
+      <div class="grp"><div class="cap">Key inputs &amp; parameters (manual)</div></div>
+      <table class="ref">
+        <tbody>
+          <tr><td><b>X16</b> backup power</td><td>JP9-05. F124: 0 levelling · 1 earthquake · <b>2 building backup</b>. F163: <b>0 stop at base</b> · 1 may continue</td></tr>
+          <tr><td><b>X15</b> fire / fireman</td><td>JP9-04. F35 bit 3</td></tr>
+          <tr><td><b>X0 / X1</b> inspection</td><td>JP8-01 / 02. Car moved by hand — not a lock</td></tr>
+          <tr><td><b>Elevator locking</b></td><td>Redefinable input function 7, or a key switch on a hall-display board. F09 base floor. F26 = NO/NC for X16 inputs</td></tr>
+          <tr><td>Redefinable inputs</td><td>2 = backup power · 7 = elevator locking</td></tr>
+          <tr><td>Monitoring</td><td>F44 PC-monitor address (255 = off). F77 = 1 enables CAN2 diagnostics</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="grp"><div class="cap">Indicator LEDs &amp; bus electrical</div></div>
+      <table class="ref">
+        <tbody>
+          <tr><td>CAN0 (D50) · CAN1 (D51)</td><td>flash with car/hall · parallel/group traffic</td></tr>
+          <tr><td>485 (D52)</td><td>community-monitoring traffic</td></tr>
+          <tr><td>STATE (D58)</td><td>quick = normal · medium = self-learning · slow = fault</td></tr>
+          <tr><td>POWER (D53)</td><td>board has its 3.3 V</td></tr>
+          <tr><td>Termination</td><td>120 Ω each end → <b>~60 Ω</b> across CANH/CANL, power off</td></tr>
+          <tr><td>Levels</td><td>24 V ±0.3 supply · idle TXA+ ≈2.6 V, TXA- ≈2.4 V</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Debug points for the FNIRSI 2C53T oscilloscope</h2>
+  <p class="note">FNIRSI 2C53T — 2 channels, 50 MHz, 250 MS/s. Battery power, 10X probes. It shows levels and bit rate; it <b>can't decode frames</b> (that's the ATOM's job). <span class="warn">🔴 No CAT rating, and both scope grounds are joined inside: probe only low-voltage signal terminals, never mains or HV, and put both ground clips on the same GND.</span></p>
+  <div class="two">
+    <div>
+      <div class="grp"><div class="cap">✅ Safe to probe — low-voltage buses</div></div>
+      <div class="strip">
+        <div class="pin used"><div class="n">JP1 01·02·03</div><div class="s">CAN0</div></div>
+        <div class="pin used"><div class="n">JP2 01·02·03</div><div class="s">CAN1</div></div>
+        <div class="pin empty"><div class="n">JP3</div><div class="s">RS485 if wired</div></div>
+        <div class="pin ctrl"><div class="n">JP9-05</div><div class="s">X16 DC level</div></div>
+      </div>
+      <p class="note">Main target: <b>JP1 CAN0</b>, our listen bus. JP2 / JP3 only to look at the group bus or a live RS485. JP9-05: a DC-volts check that the X16 input really toggles — red lead in the voltage socket, clip to GND.</p>
+    </div>
+    <div>
+      <div class="grp"><div class="cap warn">🔴 Never with this meter — no CAT rating</div></div>
+      <ul>
+        <li>JP4 (110 V), JP5 (brake / main contactor)</li>
+        <li>JP6 / JP7 / JP8 — until a specific pin is confirmed low-voltage</li>
+        <li>Contactors (KMB / KMZ / KMY), motor U/V/W, mains L1/L2/L3</li>
+        <li>RZ1 braking resistor, the transformer, the power supply</li>
+        <li>Ohms / continuity on a <b>live</b> bus — it feeds voltage in</li>
+      </ul>
+    </div>
+  </div>
+  <table class="ref">
+    <thead><tr><th>Scope setup (CAN)</th><th>Value</th><th>What good looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Channels</td><td>CH1 → CANH (02) · CH2 → CANL (03) · both grounds → GND (01)</td><td>—</td></tr>
+      <tr><td>Probe / coupling / scale</td><td>10X · DC · 1 V per division</td><td>—</td></tr>
+      <tr><td>Trigger / time base</td><td>Normal, CH1 rising ~3 V · 20 µs/div, then zoom</td><td>—</td></tr>
+      <tr><td>Resistance 02–03 (power off)</td><td>—</td><td>≈ 60 Ω (120 = a terminator missing · ~0 = short)</td></tr>
+      <tr><td>Bus at rest</td><td>—</td><td>both lines ≈ 2.5 V</td></tr>
+      <tr><td>During a bit</td><td>—</td><td>CANH up ≈ 3.5 V · CANL down ≈ 1.5 V (reversed = swapped)</td></tr>
+      <tr><td>Bit rate</td><td>1 / shortest-pulse width</td><td>1 µs = 1000k · 8 µs = 125k · 20 µs = 50k</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Full method, settings and the bit-rate table: <a href="Elevator_Plan.md#using-the-fnirsi">Elevator_Plan.md → Using the FNIRSI</a>. Device limits: <a href="../ESPHome-tech.md#measuring-tools">tech inventory</a>.</p>
+
+  <h2>Open gaps — confirm before any wiring</h2>
+  <p class="note" style="margin-bottom:6px">What is still unconfirmed and could change the wiring or the lock. Full tracker, with all 30+ items: <a href="Elevator_Plan.md#gaps">Elevator_Plan.md → Gaps</a>.</p>
+  <table class="ref">
+    <thead><tr><th>#</th><th>Gap</th><th>Where / how to resolve</th></tr></thead>
+    <tbody>
+      <tr><td><b>23</b></td><td>Is <b>X16</b> (JP9-05) free on unit A, and the values of F09 / F26 / F124 / F163</td><td>🔴 Technician confirms pin 05 and reads the parameters — JP9 is densely wired</td></tr>
+      <tr><td><b>24</b></td><td>Does <b>F124 = 2</b> behave on the AS380S as the older manual says (car finishes its car calls first)</td><td>🔴 Technician or STEP, then the test</td></tr>
+      <tr><td>4</td><td>Which wire is really <b>CANH</b> — manuals give different colours, and JP1 01 &amp; 03 both look blue</td><td>Terminal number, then the FNIRSI</td></tr>
+      <tr><td>2</td><td><b>Bit rate</b> of CAN0 — not in any manual</td><td>FNIRSI on JP1, visit part 2</td></tr>
+      <tr><td>32</td><td>Full <b>I/O map of JP6–JP9</b> beyond CAN/RS485 and X0/X1/X15/X16 — which terminals are safe to probe</td><td>V2.0 table 4.2, or the technician</td></tr>
+      <tr><td>19</td><td><b>RS485</b> protocol, and whether the port accepts any command (monitoring only?)</td><td>Ask STEP or the technician</td></tr>
+      <tr><td>25</td><td>Is there an automatic <b>transfer switch</b>, with a free "on generator" contact</td><td>Label, its manual, the electrician</td></tr>
+      <tr><td><b>27</b></td><td>Which elevator stays for <b>firefighters</b>, and is it linked to unit A over CAN1</td><td>🔴 Maintenance company; light CAN1, F23</td></tr>
+    </tbody>
+  </table>
 
   <footer>
     Colours are wiring aids, not proof — STEP uses green for CANH and blue for CANL, but the ATOMIC base label swaps them. Go by the terminal number and confirm with a meter.
