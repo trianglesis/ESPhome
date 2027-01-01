@@ -34,7 +34,7 @@ User, 2026-12-31: a controller for the elevator, an ESP device with CAN. First a
 | **1** | **ESP relay on STEP `X16`** (backup power) | ESP closes a dry contact on `X16`, `F124`=2, `F163`=0 | ESP + one relay | One contact in the STEP cabinet (JP9 05) | Function is in the STEP manual; values from the older manual, to verify | [ESP32_Lock](ESP32_Lock.md) |
 | 2 | **Direct contact on `X16`** (no ESP) | Transfer-switch contact closes `X16` through an isolated relay | One relay | Same `X16`, plus a free contact at the transfer switch | Same as route 1 | [Relay_Lock](Relay_Lock.md) |
 | 3 | **LKDS Modbus adapter** | HA or ESP writes block/unblock over Modbus | `АМБ` adapter, bought from LKDS | Onto the block's live CAN bus (`XP5`) | 🔴 Not confirmed for our controller ("significantly limited") | [LKDS_Lock](LKDS_Lock.md) |
-| ❌ | ESP sends CAN frames to lock | — | — | — | 🔴 Protocol unknown, can disturb the car and doors | — |
+| ❌ | ESP sends CAN frames to lock | — | — | — | 🔴 Protocol unknown, can disturb the car and doors | [danger_path](danger_path.md) |
 
 Why this order, against the first guess that LKDS is easiest:
 

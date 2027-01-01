@@ -17,6 +17,7 @@ The goal is to take the extra elevators out of service on generator power. Three
 | — | LKDS software | [software.md](software.md) | LKDS PC tools, the `АМБ` Modbus adapter and its config utility |
 | — | CAN protocol dump | [CAN_Dump_Plan.md](CAN_Dump_Plan.md) | Optional method: full CAN capture + decode with the USB-CAN adapter and kali |
 | — | Wiring preview | [wiring_preview.html](wiring_preview.html) | Diagrams and the marked photos of the controller and the block |
+| ❌ | Danger reference | [danger_path.md](danger_path.md) | Why transmitting on the STEP CAN is ruled out, and the listen-only capture taps. **NOT the plan** |
 
 ## System overview
 
