@@ -15,6 +15,7 @@ The goal is to take the extra elevators out of service on generator power. Three
 | — | Facts | this page | Terminals, voltages, LKDS block, router, sources |
 | — | LKDS MQTT | [LKDS_MQTT.md](LKDS_MQTT.md) | MQTT data fields and draft sensors |
 | — | LKDS software | [software.md](software.md) | LKDS PC tools, the `АМБ` Modbus adapter and its config utility |
+| — | CAN protocol dump | [CAN_Dump_Plan.md](CAN_Dump_Plan.md) | Optional method: full CAN capture + decode with the USB-CAN adapter and kali |
 | — | Wiring preview | [wiring_preview.html](wiring_preview.html) | Diagrams and the marked photos of the controller and the block |
 
 ## System overview

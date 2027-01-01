@@ -86,6 +86,20 @@ Source: device datasheet `USB-To-CAN.pdf` (user's file, not in the repo), read 2
 - 🔴 **Listen-only / silent mode must be enabled and verified** (silence test on a bench bus) before touching the live elevator bus — a CAN node ACKs frames and sends error frames on a wrong bit rate. Not guaranteed on this clone (gap #33). If unsure, use the ESP32 `esp32_can` `LISTENONLY` instead.
 - Complements the ESP32 ATOM: the adapter is the discovery/capture tool on a laptop (no ESPHome or Wi-Fi needed at the cabinet); the ATOM stays the permanent Home Assistant monitor, and handles 29-bit IDs.
 
+#### Firmware (CANable-compatible)
+
+Seeed markets the UTC-T01 as **"PCAN / CANable compatible"**, classic CAN **2.0A** only (no CAN-FD), STM32-based ([datasheet](https://files.seeedstudio.com/Bazaar/product_pdf/100030768.pdf)). Because it is classic-CAN only, it matches the **CANable 1.0** firmware line, **not** the `canable2/` (CAN-FD) builds. 🔴 Confirm the board markings before flashing (gap #35); flashing a CANable-2.0 image can brick it.
+
+| Firmware | Use | CANable 1.0 build |
+| --- | --- | --- |
+| PCAN (factory) | Windows PCAN-View / python-can `pcan`. Ships by default | `pcan-firmware/pcan_canable_hw-449dc73.bin` |
+| candleLight (`gs_usb`) | **Plug-and-play SocketCAN in kali** (recommended for capture) | `candlelight-firmware/gsusb_canable_a8a0757.bin` |
+| SLCAN | SocketCAN via `slcand` over a serial `/dev/ttyACM*` | `slcan-firmware/canable-1205aa6.bin` (`.dfu` also there) |
+
+- Download folder: <https://canable.io/builds/> (sub-folders `candlelight-firmware/`, `slcan-firmware/`, `pcan-firmware/`; CAN-FD boards only: `canable2/`). Sources: SLCAN [normaldotcom/canable-fw](https://github.com/normaldotcom/canable-fw), candleLight [normaldotcom/candleLight_fw](https://github.com/normaldotcom/candleLight_fw). Guide: [canable.io/getting-started](https://canable.io/getting-started.html).
+- **Flashing:** set the DIP to `BOOT`, replug → the STM32 DFU bootloader. Easiest: the web updater <https://canable.io/updater> (Chrome, WebUSB, auto-selects the build). Or DFU by hand: `sudo dfu-util -d 0483:df11 -c 1 -i 0 -a 0 -s 0x08000000 -D <file>.bin`. Set the DIP back and replug afterwards.
+- The three CANable-1.0 binaries above are downloaded; for where the local copies are kept see the [dump plan](elevator-esp-can/CAN_Dump_Plan.md#usb-can-adapter-firmware).
+
 ### CAN / network debug environment (kali-linux WSL2)
 
 The `kali-linux` WSL2 distro is the project's environment for passive CAN and network analysis (verified 2027-01-01). Run commands with `wsl.exe -d kali-linux -- <command>`. Policy, uses and limits are in [`AGENTS.md`](../AGENTS.md); this is the verified inventory.

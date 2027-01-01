@@ -12,6 +12,7 @@ This is the cross-route plan: the route ranking, safety, the visit, measurement,
 | [Relay_Lock.md](Relay_Lock.md) | **Route 2**: direct transfer-switch contact on `X16`, no ESP |
 | [LKDS_Lock.md](LKDS_Lock.md) | **Route 3**: lock by block/unblock over the LKDS Modbus adapter |
 | [LKDS_MQTT.md](LKDS_MQTT.md) | LKDS MQTT data fields and draft sensors |
+| [CAN_Dump_Plan.md](CAN_Dump_Plan.md) | **Optional method**: full CAN protocol dump with the USB-CAN adapter + kali (steps 7–8, deeper) |
 
 Pins of the ESP boards are in the [tech inventory](../ESPHome-tech.md).
 
@@ -199,6 +200,7 @@ Open questions for the user are Q5, Q16 and Q17 in the [project status](../proje
 | 6 | Connect to CAN0 (technician) | 📝 | |
 | 7 | Find the bit rate: with the oscilloscope in step 5b, then confirm with the ATOM | 📝 | |
 | 8 | Capture with markers, decode floor, direction, doors, calls | 📝 | |
+| 8a | Optional, deeper: full protocol dump with the USB-CAN adapter + kali, ending in a validated DBC — [CAN_Dump_Plan.md](CAN_Dump_Plan.md) | 📝 | |
 | 9 | Sensors for Home Assistant | 📝 | |
 | 10 | Final device | 📝 | |
 | 11 | Decoding table and draft sensors for the [LKDS MQTT data](LKDS_MQTT.md) | ✅ Templates tested with the LKDS examples, not in Home Assistant | 2026-12-31 |
@@ -273,6 +275,9 @@ None to copy for this visit. The ATOM is connected only in [Going live](ESP32_Lo
 | 10 | 🔴 End | Cabinet | Power off. The technician removes the wires, or insulates and fixes the free end and agrees that it stays. Then normal service, and `F187` = 2 again if it was used |
 
 **Frame capture (optional, stronger than the ESP USB log):** instead of — or alongside — the ATOM, a laptop with the [UTC-T01 USB-CAN adapter](../ESPHome-tech.md#usb-to-can-adapter-utc-t01) can log CAN0 at full bus load with timestamps (SavvyCAN / python-can), so it needs no Wi-Fi or socket at the cabinet. 🔴 Set its DIP to `0R`, and enable and **verify listen-only** first (gap #33). It reads 11-bit IDs for sure; 29-bit is to confirm (gap #34), so keep the ATOM for ID-width. The laptop analysis environment (SocketCAN + `can-utils`, `python-can`, `wireshark`) is the [`kali-linux` WSL2 distro](../ESPHome-tech.md#can--network-debug-environment-kali-linux-wsl2), which also opens saved LKDS captures for gap #8.
+
+> [!TIP]
+> **A step you can choose next time at the control room: the full protocol dump.** For a complete capture-and-decode of CAN0/CAN1 — every ID, floor, direction, doors, calls, faults, lock state, ending in a validated DBC and ESP parsers — follow the dedicated method in **[CAN_Dump_Plan.md](CAN_Dump_Plan.md)**. It needs one bench session at home first (listen-only + 29-bit proof) and reuses the JP1 tap from part 2. This is the deeper version of tracker steps 7–8; the ATOM alone is enough for a first, lighter pass.
 
 **Undo:** the technician removes the three wires. No setting is changed.
 **Not to do:** port scans of the LKDS block, a factory reset, a firmware update, a computer on its `Mini USB`, unplugging `DB1`.
@@ -392,3 +397,4 @@ Rechecked 2026-12-31 against the manuals, the LKDS documents and the config. Ans
 | 32 | Full V2.0 digital I/O map of `JP6`–`JP9` (X inputs / Y outputs) beyond CAN0/CAN1/RS485 and the known `X0`/`X1`/`X15`/`X16`, and what `JP6`, `JP7`, `JP10` carry on unit A | A complete terminal reference; knowing which terminals are safe to probe with the FNIRSI | V2.0 table 4.2 (manual in `elevator_docs_path`), or the technician reads them / opens the cover |
 | 33 | Does the `UTC-T01` USB-CAN adapter have a true listen-only / silent mode | 🔴 Using it on the live elevator bus safely | Bench test: open in listen-only, confirm it never ACKs or sends error frames. If unsure, use the ESP32 `esp32_can` `LISTENONLY` |
 | 34 | Does the `UTC-T01` receive 29-bit extended IDs (datasheet says CAN 2.0A / 11-bit only) | ID-width discovery with the adapter | Bench test against a 29-bit source; otherwise use the ESP32 TWAI, which does both |
+| 35 | Which `UTC-T01` firmware mode gives reliable listen-only capture in kali SocketCAN — SLCAN (`slcan.ko`), stock PCAN (`peak_usb`) or candlelight (`gs_usb`) | Choosing the capture tool for the [full dump](CAN_Dump_Plan.md) | Bench: try SLCAN first, confirm silent capture (ties to gap #33) |
