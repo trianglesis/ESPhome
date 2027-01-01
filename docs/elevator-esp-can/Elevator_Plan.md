@@ -127,7 +127,7 @@ The full trackers are in each doc; this is the short path.
 | What | Finding |
 | --- | --- |
 | STEP CAN protocol | Not published. Bit rate, IDs and data are not in any manual found. They have to be captured |
-| Local captures (`<elevator_files_path>`, 2026-11-01) | IP traffic of one device, not CAN frames. It looks encrypted: no readable content. The addresses are `elevator_net_*` in the gitignored `my_proj/secrets.yaml` |
+| Local captures (`<elevator_files_path>`, 2026-11-01) | IP traffic of one device, not CAN frames. It looks encrypted: no readable content. The addresses are `elevator_net_*` in the gitignored `docs/private/secrets.yaml` |
 | Saved LKDS documents (`<elevator_files_path>\OBb`) | Documentation of the LKDS "Обь" dispatch system, with open MQTT and Modbus interfaces |
 | `my_proj/lift.yaml` | An empty base config called `lift`, older. Not changed |
 
@@ -253,7 +253,7 @@ None to copy for this visit. The ATOM is connected only in [Going live](ESP32_Lo
 | 8 | Cables | Router and LKDS block | Which port each cable is in, which cable goes to `U2` of the LKDS block |
 | 9 | Free network port | Router | Plug in the laptop, not in the WAN port. ⚠️ Don't unplug any cable, don't press `WPS/Reset`. No free LAN port: stop |
 | 10 | `ipconfig` | PowerShell | Note the address of the laptop and `Default Gateway` |
-| 11 | `ping <elevator_net_device_ip>`, then `arp -a` | PowerShell | Compare the physical address with `elevator_lkds_mac` in the secrets. The same: it is the LKDS block. Don't write the address in the repo |
+| 11 | `ping <elevator_net_device_ip>`, then `arp -a` | PowerShell | Compare the physical address with `elevator_lkds_mac` in `docs/private/secrets.yaml`. The same: it is the LKDS block. Don't write the address in the repo |
 | 12 | The `Default Gateway` address | Browser | Log in, save a screenshot of the DHCP client list. Change nothing |
 | 13 | Mobile signal, sockets | Room | Is there internet for the laptop, and a socket for the USB power supply |
 

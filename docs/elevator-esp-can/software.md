@@ -1,6 +1,6 @@
 # LKDS software: what we have and what it is for
 
-**Status 2027-01-01: we now have access to the LKDS device and its ports for test and diagnostics. This page lists the software in `<elevator_files_path>\OBb_Soft` (= `D:\LIFT\OBb_Soft`), what each program is, and what the new access unlocks. The lock route is in [LKDS_Lock.md](LKDS_Lock.md), the MQTT data in [LKDS_MQTT.md](LKDS_MQTT.md), and the block's ports in [Elevator.md](Elevator.md#lkds-обь-lift-block-7x).**
+**Status 2027-01-01: we now have access to the LKDS device and its ports for test and diagnostics. This page lists the software in `<elevator_files_path>\OBb_Soft`, what each program is, and what the new access unlocks. The lock route is in [LKDS_Lock.md](LKDS_Lock.md), the MQTT data in [LKDS_MQTT.md](LKDS_MQTT.md), and the block's ports in [Elevator.md](Elevator.md#lkds-обь-lift-block-7x).**
 
 The software was downloaded by the user (2026-12-31 / 2027-01-01). None of it has been installed or run here. The descriptions are from the saved LKDS programs page and the LKDS documents in `<elevator_files_path>\OBb` and `<elevator_files_path>\LKDS_site`.
 

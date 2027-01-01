@@ -20,3 +20,7 @@ secrets_WARNING.yaml
 
 # Water meters: notes from the private dump. Never commit.
 /docs/water-meters/private/
+
+# Docs: document-specific private values. Never commit the values; only README.md is tracked.
+/docs/private/*
+!/docs/private/README.md

@@ -261,7 +261,7 @@ The only documented way to send commands to the elevator through the LKDS block,
 
 ## Router
 
-There is a router for the network of the LKDS block and the elevator (the user, 2026-12-31). Model, addresses and servers: `elevator_net_*` in `my_proj/secrets.yaml`, gitignored.
+There is a router for the network of the LKDS block and the elevator (the user, 2026-12-31). Model, addresses and servers: `elevator_net_*` in `docs/private/secrets.yaml`, gitignored.
 
 | Fact | Value | Source |
 | --- | --- | --- |
@@ -274,7 +274,7 @@ There is a router for the network of the LKDS block and the elevator (the user, 
 | --- | --- |
 | Three photos of the controllers, one of them the whole cabinet of unit A, and two of the LKDS block (user, 2026-12-31, not in the repo) | Our units, our block |
 | Close photo of unit A and of the connectors of the LKDS block (user, 2026-12-31, not in the repo) | DB1 cable |
-| AS380S operation manual V2.0 (user's file, folder: `elevator_docs_path` in the secrets) | Terminals, lights, faults, resistance check |
+| AS380S operation manual V2.0 (user's file, folder: `elevator_docs_path` in `docs/private/secrets.yaml`) | Terminals, lights, faults, resistance check |
 | Wittur iAStar AS380 manual `09b94d.pdf` (same folder) | Bus overview, behaviour with CAN unplugged |
 | AS380 manual V2.12, `1-18.pdf` (same folder) | Cable, branch length, terminators, F44 |
 | [AS380S manual V1.00, web copy](https://pdfcoffee.com/manual-step-as380s-pdf-free.html) | RS485 port. Same version as the user's paper manual |
