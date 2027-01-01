@@ -18,6 +18,7 @@ Source: the linked config, read on 2026-12-31, unless a row says otherwise. The 
 | [seed-studio-xiao-s3](../my_proj/seed-studio-xiao-s3.yaml) | ESP32-S3, octal PSRAM | 8 MB | I2S: LRCLK GPIO2, BCLK GPIO1, DOUT GPIO12 |
 | [seeed-studio-xiao-esp32c6](../my_proj/seeed-studio-xiao-esp32c6.yaml) | ESP32-C6 | 4 MB | None set |
 | [elevator-esp32-can](../my_proj/elevator-esp32-can.yaml) | M5Stack ATOM Lite (`m5stack-atom`, ESP32-PICO-D4) | 4 MB | CAN, ATOMIC CANBus Base: TX GPIO22, RX GPIO19. Button: GPIO39 |
+| [elevator-lock](../my_proj/elevator-lock.yaml) | M5Stack ATOM Lite (`m5stack-atom`) | 4 MB | Relay: GPIO26. Generator signal to GND: GPIO32. Button: GPIO39. LED: GPIO27 |
 | [lift](../my_proj/lift.yaml) | ESP32 | Not set | None set |
 | [esphome/easun](../my_proj/esphome/easun.yaml) | `esp32dev` | Not set | Inverter, Modbus 9600 baud, address 0x01: TX GPIO16, RX GPIO17 |
 | [esphome/invertor_example](../my_proj/esphome/invertor_example.yaml) | `wemos_d1_mini32` | Not set | The same as `easun` |
@@ -42,28 +43,28 @@ Source: the linked config, read on 2026-12-31, unless a row says otherwise. The 
 
 ## Measuring tools
 
-FNIRSI handheld with oscilloscope, multimeter and signal generator (user, 2026-12-31). The user named both models, `2C53T` and `2C23T`. Which one it is: see the [open questions](project/Status.md#open-questions).
+FNIRSI **2C53T**: handheld oscilloscope, multimeter and signal generator (model from the user, 2027-01-01). Used for debugging only, it isn't part of any device.
 
-| | 2C53T | 2C23T |
-| --- | --- | --- |
-| Oscilloscope | 2 channels, 50 MHz, 250 MS/s | 2 channels, 10 MHz, 50 MS/s |
-| Points per capture | 1 000 | 32 000 (`32kb`) |
-| Time base | 10 ns to 20 s | 50 ns to 10 s |
-| Trigger | Auto, Normal, Single. Rising or falling edge | The same |
-| Cursors | Yes | Mentioned in the manual, but a [comparison](https://www.onesdr.com/fnirsi-2c23t-vs-2c53t) says no |
-| Highest input, oscilloscope | 80 V at 1X, more only at 10X. 400 V at the socket | The same |
-| Multimeter, DC volts | From 1.9999 V, ±(0.5 % + 3) | From 9.999 V, ±(0.5 % + 3) |
-| Multimeter, resistance | From 199.99 Ω. ±(0.5 % + 3) or ±(2 % + 3), the table is not clear for the lowest range | From 999.9 Ω, ±(0.5 % + 3) |
-| Saves | Screenshots (BMP), read over USB. No raw data export in the manual | Screenshots |
-| CAN or serial decoding | Not in the manual | Not in the manual |
+| | 2C53T |
+| --- | --- |
+| Oscilloscope | 2 channels, 50 MHz, 250 MS/s |
+| Points per capture | 1 000 |
+| Time base | 10 ns to 20 s |
+| Trigger | Auto, Normal, Single. Rising or falling edge |
+| Cursors | Yes |
+| Highest input, oscilloscope | 80 V at 1X, more only at 10X. 400 V at the socket |
+| Multimeter, DC volts | From 1.9999 V, ±(0.5 % + 3) |
+| Multimeter, resistance | From 199.99 Ω. ±(0.5 % + 3) or ±(2 % + 3), the table is not clear for the lowest range |
+| Saves | Screenshots (BMP), read over USB. No raw data export in the manual |
+| CAN or serial decoding | Not in the manual |
 
-Sources: maker's manuals of the [2C53T](https://cdn.shopify.com/s/files/1/0694/8310/2426/files/2C53T_User_Manual_4_Languages.pdf) and the [2C23T](https://static.chipdip.ru/lib/419/DOC037419066.pdf), read 2026-12-31.
+Source: [maker's manual](https://cdn.shopify.com/s/files/1/0694/8310/2426/files/2C53T_User_Manual_4_Languages.pdf), read 2026-12-31.
 
-- 🔴 **No CAT rating** in either manual. So not for mains, 110 V control circuits, motors or drives, although the manual shows a mains measurement.
+- 🔴 **No CAT rating** in the manual. So not for mains, 110 V control circuits, motors or drives, although the manual shows a mains measurement.
 - 🔴 Both oscilloscope grounds are connected inside. Both clips go to the same point, or something burns.
 - 🔴 Don't measure while it charges or is connected to a computer: the manual forbids power from the USB of the tested device, as it joins the grounds.
 - 1X loads the signal with 100 to 300 pF, 10X with 10 to 30 pF. Use 10X on a bus, and set 10X on the probe **and** the screen.
-- The automatic multimeter mode doesn't work below 0.7 V ([Elektor](https://www.elektormagazine.com/review/fnirsi-2c23t-oscilloscope-multimeter-generator), 2C23T). Choose DC volts or ohms by hand.
+- The automatic multimeter mode doesn't work below 0.7 V ([Elektor](https://www.elektormagazine.com/review/fnirsi-2c23t-oscilloscope-multimeter-generator), tested on the sister model 2C23T). Choose DC volts or ohms by hand.
 
 ## Other devices
 

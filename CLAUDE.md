@@ -12,7 +12,7 @@ ESPHome configs for experiments and new devices, and their docs. Live devices be
 - `backups/`: originals before changes, gitignored.
 - `docs/ESPHome-tech.md`: inventory of boards and pins.
 - `docs/project/`: `Status.md`, the project plan: decisions, open questions, validation results and the tracker. Active.
-- `docs/elevator-esp-can/`: ESP32 on the CAN bus of a STEP AS380S elevator, `my_proj/elevator-esp32-can.yaml`. Facts about the elevator are in `Elevator.md`. Discovery, listen only, not connected yet. To go back: disconnect it.
+- `docs/elevator-esp-can/`: STEP AS380S elevator. Main goal: an ESP32 takes it out of service on generator power, `my_proj/elevator-lock.yaml`, logic in `elevator-lock-logic.yaml`. Logic tested, not flashed. A second route locks it through the installed LKDS block over a Modbus adapter, `LKDS_Lock.md`. Also a listen-only CAN discovery device, `my_proj/elevator-esp32-can.yaml`. Facts about the elevator are in `Elevator.md`. Nothing is connected yet. To go back: disconnect it.
 - `docs/starter-kit/`: ESP32 parts, shopping list, wiring and pin protection. Reference.
 - `docs/ir_remotes/`: saved IR codes. Reference.
 - `docs/Inverter/`: EASUN / SMG-II inverter, older notes; the live config is in the HomeAssistant project.

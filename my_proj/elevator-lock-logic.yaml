@@ -1,0 +1,76 @@
+# Logic of the elevator lock: takes an elevator out of service while the building runs on the generator.
+# Not a device: included by elevator-lock.yaml and by the test examples_dummy/elevator-lock-test.yaml
+# Design and rules: docs/elevator-esp-can/Elevator_ESP_CAN_Plan.md
+#
+# The including config must provide:
+#   binary_sensor "generator_input": on = the load is on the generator
+#   switch "lock_relay": on = contact closed = elevator out of service
+
+substitutions:
+  # How long the signal has to be steady
+  generator_on_delay: 2s
+  generator_off_delay: 60s
+
+select:
+  - platform: template
+    id: control_mode
+    name: Control mode
+    icon: mdi:elevator
+    options:
+      - Auto
+      - Out of service
+      - Normal service
+    initial_option: Auto
+    # After a restart always Auto
+    restore_value: false
+    optimistic: true
+    on_value:
+      - script.execute: apply_lock
+
+binary_sensor:
+  - platform: template
+    id: on_generator
+    name: On generator
+    icon: mdi:generator-stationary
+    lambda: return id(generator_input).state;
+    filters:
+      - delayed_on: ${generator_on_delay}
+      - delayed_off: ${generator_off_delay}
+    # Without this, a start while on the generator would not lock: the first value has no on_state
+    trigger_on_initial_state: true
+    on_state:
+      - script.execute: apply_lock
+
+  # What we tell the elevator. It doesn't prove that the elevator has obeyed.
+  - platform: template
+    name: Out of service command
+    icon: mdi:elevator-passenger-off
+    lambda: return id(lock_relay).state;
+
+  # Off or unavailable in Home Assistant: the ESP has failed
+  - platform: status
+    name: Status
+
+# Repeats the decision, in case one was missed
+interval:
+  - interval: 5s
+    then:
+      - script.execute: apply_lock
+
+script:
+  - id: apply_lock
+    mode: restart
+    then:
+      - lambda: |-
+          const auto mode = id(control_mode).current_option();
+          bool lock = id(on_generator).state;
+          if (mode == "Out of service") lock = true;
+          if (mode == "Normal service") lock = false;
+          if (lock == id(lock_relay).state) return;
+          ESP_LOGI("lock", "%s (mode %s, generator %s)", lock ? "OUT OF SERVICE" : "NORMAL SERVICE",
+                   mode.c_str(), id(on_generator).state ? "on" : "off");
+          if (lock) {
+            id(lock_relay).turn_on();
+          } else {
+            id(lock_relay).turn_off();
+          }

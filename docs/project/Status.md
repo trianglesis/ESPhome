@@ -4,8 +4,9 @@ Started with the analysis of 2026-12-31. Configs were checked with `esphome conf
 
 ## Decisions (user, 2026-12-31)
 
-- **The HomeAssistant project owns the configs of live devices** (`HA/esphome`). This project is for experiments, new devices and docs. Edit and flash live devices from there, not from here.
-- **Treat this repo as public:** no passwords, keys or tokens in configs or docs, only `!secret`. The HomeAssistant repo is private and stays so.
+> [!IMPORTANT]
+> - **The HomeAssistant project owns the configs of live devices** (`HA/esphome`). This project is for experiments, new devices and docs. Edit and flash live devices from there, not from here.
+> - **Treat this repo as public:** no passwords, keys or tokens in configs or docs, only `!secret`. The HomeAssistant repo is private and stays so.
 
 ## Environments
 
@@ -66,17 +67,25 @@ For the user's review. A question is due when its review date has come; until th
 | Q1 | `sendspin_short` has LRCLK on GPIO1 and BCLK on GPIO2, `seed-studio-xiao-s3` the other way round. Which one matches the wiring? | Check the board before flashing either | 2026-12-31 | 2027-01-03 | |
 | Q2 | `sendspin` sets quad PSRAM, `sendspin_short` and `seed-studio-xiao-s3` octal. Is `sendspin` for a different board? | If it is the same XIAO, octal for all three | 2026-12-31 | 2027-01-03 | |
 | Q3 | `public_co2_Seed`: is a WS2812 LED connected to GPIO8? | If not, remove the status light from the config | 2026-12-31 | 2027-01-03 | |
-| Q4 | Elevator: should the device only show the status, or also call the elevator? | Status first. Calls later, by a relay in parallel with a hall button, not by CAN frames | 2026-12-31 | 2026-12-31 | |
-| Q5 | Elevator: is the device in the captures (`elevator_net_device_ip` in the secrets) an LKDS lift block, and can its operator turn on MQTT for us? | Ask the operator: it may give the status without any wiring | 2026-12-31 | 2026-12-31 | Partly, photos 2026-12-31: an LKDS lift block 7.2 "iAStar" is installed, reads unit A and shows no fault on that link. It is behind a router, to be checked by cable at the next visit. Still open: is it that device, its firmware version, and MQTT |
-| Q6 | Elevator: do the owner and the maintenance company agree, and will their technician connect it? | Get this before anything is connected | 2026-12-31 | 2026-12-31 | |
+| Q4 | Elevator: should the device only show the status, or also call the elevator? | Status first. Calls later, by a relay in parallel with a hall button, not by CAN frames | 2026-12-31 | 2026-12-31 | Neither is the main goal: it takes the elevator out of service on generator power (user, 2027-01-01). [Proposal](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#out-of-service-on-generator-power) |
+| Q5 | Elevator: is the device in the captures (`elevator_net_device_ip` in the secrets) an LKDS lift block, and can its operator turn on MQTT for us? | Ask the operator: it may give the status without any wiring | 2026-12-31 | 2027-01-15 | Partly, photos 2026-12-31: an LKDS lift block 7.2 "iAStar" is installed, reads unit A and shows no fault on that link. It is behind a router, to be checked by cable at the next visit. Still open: is it that device, its firmware version, and MQTT. Asking the operator is postponed (user, 2027-01-01) |
+| Q6 | Elevator: do the owner and the maintenance company agree, and will their technician connect it? | Get this before anything is connected | 2026-12-31 | 2026-12-31 | Both agree (user, 2027-01-01). Still to arrange: their technician for part 2 of the visit |
 | Q7 | Elevator: which control board is in the cabinet, and what is printed at its CAN terminals? | A photo by the technician | 2026-12-31 | 2026-12-31 | Photo 2026-12-31: terminals match manual V2.0, CAN0 is JP1. [Details](../elevator-esp-can/Elevator.md#our-units) |
 | Q8 | Water meters: what should the new device do: read one meter, read a whole line next to the existing reader, or replace that reader? | Start with one module on the bench, it answers the rest | 2026-12-31 | 2027-01-03 | |
 | Q9 | Water meters: is there a spare APT-MBUS-NA-1 C for tests, not connected to the existing bus? Two masters on one bus disturb each other | Yes, use a spare one. Don't connect to the live bus | 2026-12-31 | 2027-01-03 | |
 | Q10 | Water meters: which bus master: the simple converter (up to 3 modules, no short circuit protection) or a bought one for a whole line? | The simple converter for the bench test | 2026-12-31 | 2027-01-03 | |
 | Q11 | Water meters: update ESPHome to 2026.12? `esphome-mbus` needs it, the project has 2026.11.2 | Yes, but in a separate environment, so that the other configs keep working | 2026-12-31 | 2027-01-03 | |
 | Q12 | Elevator: the photos show two controllers, A and B. Which elevators are they, and which one is the project for? | Start with unit A: its CAN terminals are confirmed, and the LKDS block reads it | 2026-12-31 | 2026-12-31 | Unit A, 2026-12-31. Unit B is in another room |
-| Q13 | Which FNIRSI is it, `2C53T` or `2C23T`? | Read the label. Both are enough for the elevator | 2026-12-31 | 2027-01-03 | |
-| Q14 | Elevator: may the config get `reboot_timeout: 0s` for `api` and `wifi`? Without Home Assistant the device now restarts every 15 minutes, which cuts a capture | Yes | 2026-12-31 | 2027-01-03 | |
+| Q13 | Which FNIRSI is it, `2C53T` or `2C23T`? | Read the label. Both are enough for the elevator | 2026-12-31 | 2027-01-03 | `2C53T`, for debugging only, 2027-01-01 |
+| Q14 | Elevator: may the config get `reboot_timeout: 0s` for `api` and `wifi`? Without Home Assistant the device now restarts every 15 minutes, which cuts a capture | Yes | 2026-12-31 | 2027-01-03 | Yes, next time, 2027-01-01. Not changed yet |
+| Q15 | Elevator: use the backup power input of the controller, worked by the transfer switch, with the ESP only watching? | Yes | 2027-01-01 | 2027-01-03 | No: the ESP controls it. This way is kept as the alternative (user, 2027-01-01) |
+| Q16 | Elevator: is there an automatic transfer switch, which model, and who looks after it? | Photo of the label | 2027-01-01 | 2027-01-15 | To be checked later (user, 2027-01-01) |
+| Q17 | Elevator: generator power, and how many elevators does it feed? | Photo of the nameplate. It must carry one trip, to let people out | 2027-01-01 | 2027-01-15 | It feeds only a few elevators, the extra ones are to be disabled in a blackout (user, 2027-01-01). Still open: its power |
+| Q18 | Elevator: must it work on backup power for firefighters or evacuation? | Ask the maintenance company before anything is built | 2027-01-01 | 2027-01-03 | No, another elevator is for that (user, 2027-01-01) |
+| Q19 | Elevator: which ones are the extra ones to be disabled? Unit A only, or unit B too? | Start with unit A, then repeat | 2027-01-01 | 2027-01-03 | Unit A. B is only for reference (user, 2027-01-01) |
+| Q20 | Elevator: if the ESP fails in a blackout, should the elevator be in normal service or out of service? | Normal service: a broken ESP must not take away the elevator when there is no blackout | 2027-01-01 | 2027-01-03 | Normal service. Home Assistant shows the failure to the manager (user, 2027-01-01) |
+| Q21 | Elevator: also build the LKDS route (lock by blocking calls over a Modbus adapter), beside the STEP input? | Yes, as a second option: no work in the STEP cabinet, but the commands are not confirmed and an adapter must be bought | 2027-01-01 | 2027-01-08 | |
+| Q22 | Elevator: buy one LKDS `АМБ` Modbus adapter for a bench test? | Yes, it is the only way to prove block/unblock on our controller | 2027-01-01 | 2027-01-08 | |
 
 ## Tracker
 
@@ -93,5 +102,5 @@ For the user's review. A question is due when its review date has come; until th
 | 7 | Fix 8 broken links in `docs` | Done 2026-12-31 |
 | 8 | `my_components`: two submodule entries without `.gitmodules`, both folders empty. Restore or remove | To do |
 | 9 | HomeAssistant project: renew the OTA credentials of `bedroom-co2` and `kitchen-co2`, best by moving them to OTA encryption | TODO, not urgent (user, 2026-12-31) |
-| 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | Discovery config written, not connected. Facts rechecked 2026-12-31, [gaps](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#gaps) and [next visit](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#next-visit) written |
+| 10 | Elevator CAN device, see the [plan](../elevator-esp-can/Elevator_ESP_CAN_Plan.md) | New goal 2027-01-01: the ESP takes the extra elevators out of service on generator power. Firmware written, logic tested, not flashed. Discovery config written, not connected. Facts rechecked 2026-12-31, [gaps](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#gaps) and [next visit](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#next-visit) written. 2027-01-01: [routes ranked](../elevator-esp-can/Elevator_ESP_CAN_Plan.md#routes-and-priority) (STEP `X16` relay first, [LKDS block](../elevator-esp-can/LKDS_Lock.md) second), [wiring preview](../elevator-esp-can/wiring_preview.html) with the marked unit-A photo. Open: Q21, Q22 |
 | 11 | Water meters, see the [plan](../water-meters/Water-Meters_Plan.md) | Facts collected 2026-12-31, open questions Q8 to Q11 |

@@ -1,0 +1,136 @@
+# Automatic test of ../elevator-lock-logic.yaml, without hardware. Runs as a program on Linux:
+#   esphome compile elevator-lock-test.yaml
+#   then start the program four times at once, with PART=1 to PART=4. Exit code 0 = passed.
+# Uses the real delays, takes about 80 seconds.
+
+packages:
+  logic: !include ../elevator-lock-logic.yaml
+
+esphome:
+  name: elevator-lock-test
+  on_boot:
+    priority: -100
+    then:
+      - lambda: 'if (getenv("PART") && atoi(getenv("PART")) == 4) id(input_signal) = true;'
+      - delay: 3s
+      - if:
+          condition:
+            lambda: return !id(input_signal);
+          then:
+            - script.execute: { id: check, what: "start on grid: normal service", expected: false }
+      - lambda: |-
+          const char *part = getenv("PART");
+          switch (part ? atoi(part) : 0) {
+            case 1: id(part_1).execute(); break;
+            case 2: id(part_2).execute(); break;
+            case 3: id(part_3).execute(); break;
+            case 4: id(part_4).execute(); break;
+            default: ESP_LOGE("test", "Set PART to 1, 2, 3 or 4"); exit(2);
+          }
+
+host:
+
+logger:
+  level: INFO
+
+network:
+
+globals:
+  - id: input_signal
+    type: bool
+    initial_value: "false"
+  - id: failed
+    type: int
+    initial_value: "0"
+
+binary_sensor:
+  - platform: template
+    id: generator_input
+    lambda: return id(input_signal);
+
+switch:
+  - platform: template
+    id: lock_relay
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+script:
+  - id: check
+    parameters:
+      what: string
+      expected: bool
+    then:
+      - lambda: |-
+          const bool ok = id(lock_relay).state == expected;
+          if (!ok) id(failed)++;
+          ESP_LOGI("test", "%s  %s", ok ? "PASS" : "FAIL", what.c_str());
+
+  - id: finish
+    then:
+      - lambda: |-
+          ESP_LOGI("test", "%s, %d failed", id(failed) ? "FAILED" : "ALL PASSED", id(failed));
+          exit(id(failed) ? 1 : 0);
+
+  # Short signals and manual control
+  - id: part_1
+    then:
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 1s
+      - script.execute: { id: check, what: "generator for 1 s: still normal", expected: false }
+      - globals.set: { id: input_signal, value: "false" }
+      - delay: 4s
+      - script.execute: { id: check, what: "short pulse is ignored", expected: false }
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 3s
+      - script.execute: { id: check, what: "generator for 3 s: out of service", expected: true }
+      - select.set: { id: control_mode, option: Normal service }
+      - delay: 100ms
+      - script.execute: { id: check, what: "manual normal service on generator", expected: false }
+      - select.set: { id: control_mode, option: Auto }
+      - delay: 100ms
+      - script.execute: { id: check, what: "back to Auto on generator: out of service", expected: true }
+      - globals.set: { id: input_signal, value: "false" }
+      - delay: 5s
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 5s
+      - script.execute: { id: check, what: "grid back for only 5 s: stays out of service", expected: true }
+      - script.execute: finish
+
+  # The grid comes back. Manual control on the grid
+  - id: part_2
+    then:
+      - select.set: { id: control_mode, option: Out of service }
+      - delay: 100ms
+      - script.execute: { id: check, what: "manual out of service on grid", expected: true }
+      - select.set: { id: control_mode, option: Auto }
+      - delay: 100ms
+      - script.execute: { id: check, what: "back to Auto on grid: normal", expected: false }
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 3s
+      - script.execute: { id: check, what: "generator: out of service", expected: true }
+      - globals.set: { id: input_signal, value: "false" }
+      - delay: 57s
+      - script.execute: { id: check, what: "grid back for 57 s: still out of service", expected: true }
+      - delay: 6s
+      - script.execute: { id: check, what: "grid back for 63 s: normal service", expected: false }
+      - script.execute: finish
+
+  # The grid comes back, fails again, comes back: the 60 s have to start again
+  - id: part_3
+    then:
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 3s
+      - globals.set: { id: input_signal, value: "false" }
+      - delay: 20s
+      - globals.set: { id: input_signal, value: "true" }
+      - delay: 3s
+      - globals.set: { id: input_signal, value: "false" }
+      - delay: 50s
+      - script.execute: { id: check, what: "50 s after the second return: still out of service", expected: true }
+      - script.execute: finish
+
+  # The ESP starts while the building is already on the generator
+  - id: part_4
+    then:
+      - script.execute: { id: check, what: "start on generator: out of service after 3 s", expected: true }
+      - script.execute: finish

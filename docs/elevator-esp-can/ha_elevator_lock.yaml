@@ -1,0 +1,49 @@
+# DRAFT for Home Assistant: alerts for the manager about the ESP "Elevator lock".
+# Not tested in Home Assistant. Check the entity names after the device is added.
+# Replace persistent_notification.create by the notify action of the manager's phone.
+# Device: my_proj/elevator-lock.yaml
+
+automation:
+  - alias: Elevator lock - ESP failed
+    id: elevator_lock_esp_failed
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.elevator_lock_status
+        to: ["off", "unavailable"]
+        for: "00:02:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: elevator_lock_esp_failed
+          title: Elevator lock has failed
+          message: >-
+            The ESP doesn't answer since {{ now().strftime('%Y-%m-%d %H:%M') }}.
+            The elevator is probably in normal service, also in a blackout:
+            the generator is not protected. Check its power and Wi-Fi.
+
+  - alias: Elevator lock - ESP is back
+    id: elevator_lock_esp_back
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.elevator_lock_status
+        to: "on"
+    actions:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: elevator_lock_esp_failed
+
+  - alias: Elevator lock - manual control forgotten
+    id: elevator_lock_manual
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: select.elevator_lock_control_mode
+        to: ["Out of service", "Normal service"]
+        for: "01:00:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: Elevator lock is on manual control
+          message: "For an hour: {{ states('select.elevator_lock_control_mode') }}. Set it back to Auto."

@@ -2,6 +2,21 @@
 
 The one place for facts about the elevator and the devices connected to it. Stable facts only: decisions, steps and what is still to confirm are in the [plan](Elevator_ESP_CAN_Plan.md).
 
+## System overview
+
+What is installed today (only existing links; the planned ESP and Modbus adapter are in the [plan](Elevator_ESP_CAN_Plan.md#routes-and-priority)).
+
+```mermaid
+flowchart LR
+  STEP["STEP AS380S<br/>unit A · UFC/iAStar"] -- "DB1 ↔ XP2 · RS232" --> LKDS["LKDS block 7.2<br/>ЛНГС.465213.270-48"]
+  STEP --- BUS["JP1 CAN0 car/hall<br/>JP2 CAN1 group"]
+  LKDS -- "U2 Ethernet" --> RTR["router"]
+  LKDS --- LCAN["XP5 · own CAN 125k<br/>intercom, modules"]
+  RTR -. "MQTT, if enabled" .-> HA["Home Assistant"]
+```
+
+A marked photo of unit A's terminals is in [wiring_preview.html](wiring_preview.html) ([image](unit-a-controller-marked.jpg)).
+
 ## Our units
 
 There are at least **two controllers**, seen on two photos by the user, received 2026-12-31. The names A and B are ours. Which elevator is which is not known yet.
@@ -23,7 +38,10 @@ There are at least **two controllers**, seen on two photos by the user, received
 
 ### Unit A in detail
 
-Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal numbers, **not** the signal names. The board name is not visible.
+> [!NOTE]
+> A close, sharp photo of unit A (2027-01-01) confirms the board is **`AStar` / `iAStar`** (label `AStar`, panel `UFC`), rating `038.0…SPW01EN01`, display `d.11.][`, and the top row **JP1 JP2 JP3 JP4 JP5** with pin counts 4·3·4·7·5 — matching manual V2.0. DB1 carries the white LKDS cable. **JP9 is densely wired** (tags JP9.1–JP9.11), so `X16` (pin 05) may already be used. Marked image: [wiring_preview.html](wiring_preview.html).
+
+Compared with manual V2.0, table 4.2. The front cover shows only JP and terminal numbers, **not** the signal names. The product label reads `AStar`; the board's silk-screen name (V2.0 shows `AS.T029`) is not clearly readable.
 
 | Terminals | Signal in V2.0 | Seen on the photo |
 | --- | --- | --- |
@@ -128,6 +146,24 @@ V2.0, chapter 8.3.2. The start screen shows the true state, useful for decoding 
 | Fault 08 | CAN communication | V2.0, chapter 7 |
 | Drive faults 76 to 88 | 76 output torque too high, 77 speed deviation, 78 bus over-voltage, 79 bus under-voltage, 80 open phase at the output, 81 motor overcurrent at low speed, 82 encoder, 83 current at stop, 84 speed reversed while running, 85 speed at stop, 86 motor phase order, 87 overspeed in the same direction, 88 overspeed in the reverse direction | V1.00, pages 64 and 65 (photos by the user, 2026-12-31). The same in V2.0, chapter 7.2, which has the full list up to 120 |
 
+### Backup power and locking
+
+Functions of the controller that take the elevator out of service in an orderly way. Read 2027-01-01. Whether they are set up or wired on unit A is not known.
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| Input for building backup power | `X16`, JP9 05, low-voltage input: "Blackout emergency leveling input / backup power supply" | V2.0, table 4.2 |
+| `F124` | What `X16` does: 0 = emergency levelling in a blackout (factory), 1 = earthquake, 2 = **building backup power** | Values: AS380 V2.12, page 167. V2.0 has the parameter with the same range, 0 to 2, without the values |
+| `F163` | On backup power, after returning to the base floor: 0 = **stop** (factory), 1 = may continue running. For a single elevator or a parallel pair | V2.0, chapter 6; AS380 V2.12, page 167 |
+| Status code 25 | "Backup power supply", on the operator panel | V2.0, table 8.5 |
+| Groups with the group board `SM-GC` | On backup power the elevators return to the base floor one by one | AS380 V2.12, 6.6.3 |
+| Elevator locking | Deletes the hall calls and takes no new ones. Finishes the car calls, goes to the base floor, opens the doors, switches light and fan off, closes after 10 s, out of service. Works again when the switch is reset | V2.0, 9.7, item 7; AS380 V2.12, function 28 |
+| `F09` | Base floor for locking, factory 1 | V2.0, chapter 6 |
+| Input for locking | A key switch contact on a hall display board, or a redefinable input with function 7 | AS380 V2.12, 6.5; V2.0, table 4.3 |
+| Redefinable inputs | 2 = backup power supply, 7 = elevator locking. Which parameter assigns them is not stated | V2.0, table 4.3 |
+| `F26` | Normally open or closed, for inputs from `X16` | V2.0, chapter 6 |
+| 🔴 `X0`, `X1`, JP8 01 and 02 | Inspection mode, used for maintenance. Not a lock: in this mode the car is moved by hand | V2.0, table 4.2 |
+
 ## LKDS "Обь" lift block 7.x
 
 **We have one**, seen on two photos by the user, received 2026-12-31. It reads **unit A**, see [the DB1 cable](#unit-a-in-detail).
@@ -171,9 +207,27 @@ General facts, from the saved LKDS documents unless a row says otherwise:
 | Firmware for our version | 7.3.6 on the LKDS site, 2026-12-31. So an update to a version with MQTT and TLS exists. The version in our block is not known |
 | Built-in battery | Lasts 2 to 3 years, then should be replaced (LKDS manual, 2.1.9). Our block was made in 12/2021. A flickering `СБРОС` light means it is bad or missing |
 | Switching MQTT on | With `ConfigLBPro`, needs the key of the block |
-| Modbus RTU adapter | 19200 baud, 8N1, address 1 to 32. Functions 04 (read) and 06 (write) |
-| Modbus calls | Register `0x0111`: high byte 1 car call, 2 hall up, 3 hall down (side A), low byte floor 1 to 64. Depends on the elevator controller |
-| Its own CAN bus | 125 kbit/s, 9 to 24 V supply on the cable, up to 350 m |
+| Its own CAN bus | 125 kbit/s, 9 to 24 V supply on the cable (`CAN-P`, `CAN-G`), up to 350 m. 120 Ω terminator at each end |
+
+### Control over the Modbus adapter
+
+The only documented way to send commands to the elevator through the LKDS block, including **blocking and unblocking calls**. It needs the separate **adapter ModBUS TCP/RTU `АМБ`, `ЛНГС.465213.274`** (the set also has a terminal block and the CAN cable `ЛНГС.465213.160.710-11`). It is its own node on the block's CAN bus, not part of the block. Read from the LKDS documents 2027-01-01. We don't have the adapter, and none of this is confirmed on our block or controller. Full route and caveats: [LKDS_Lock.md](LKDS_Lock.md).
+
+| Fact | Value |
+| --- | --- |
+| Adapter | `АМБ ЛНГС.465213.274`. Supply 9 to 24 V DC. Up to 32 on one CAN bus |
+| Connectors | `XP1` to the block's CAN bus, `XP3` RS-485 (Modbus RTU), `U2` Ethernet (Modbus TCP, IPv4 and IPv6). TCP and RTU work at the same time |
+| RS-485 | 19200 bit/s, no parity, 1 stop bit, CRC-16. Node address 1 to 32 by DIP switches `A0`–`A4` |
+| Functions | `04h` read data registers, `06h` write one parameter register |
+| Configured by | `ModBusTCPConfig.exe` (IP, node) on the `U2` port. Whether it needs the block's key is not stated |
+| Lift status registers | Read, offset `0x0000`, length `0x100`. Lift command registers: offset `0x0100`, length `0x20`. CAN-device registers: offset `0x1000` |
+| Blocked-calls registers (read `04h`) | `0x0080`–`0x0083` car calls floors 1–64, `0x0084`/`0x0088` hall up/down side A, `0x008C`/`0x0090` side B. Bit = 1: that call is blocked |
+| Command register (write `06h`) | `0x0111`. The command is the high byte, the floor (1–64) the low byte |
+| Call commands | `0x01` car call, `0x02` hall up A, `0x03` hall down A, `0x04` hall up B, `0x05` hall down B |
+| 🔴 Block / unblock commands | `0x11`–`0x15` **block** (car, hall up/down A, hall up/down B), `0x21`–`0x25` **unblock** the same |
+| Reset register | `0x0110`: high byte `0x01` reset states, low byte `0x55` as the parameter |
+| ⚠️ Support | The LKDS document marks every block/unblock command with "the list of lift controllers that support these commands is **significantly limited**". Not confirmed for the STEP AS380S |
+| Commands to CAN devices | A separate register at each device's offset `+0x0F`: `0x01` restart, `0x04`/`0x05` output off/on, and so on. Not the lift itself |
 
 **Power-off when the dispatcher is lost** (LKDS manual, read 2026-12-31): the block can switch the elevator off when it loses the dispatcher. **By default this is not active.** Our setting is not known.
 
